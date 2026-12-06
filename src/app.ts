@@ -21,6 +21,8 @@ export const TICKS_PER_YEAR = 100;
 const DISSOLVE_TICKS = 120;
 /** Milliseconds of each frame spent stepping while a replay runs forward to its year. */
 const SEEK_BUDGET = 11;
+/** Milliseconds of each frame spent stepping at the chosen speed. A world too big to keep up runs slower instead of dropping frames. */
+const STEP_BUDGET = 10;
 
 /** An organism a viewer removed: when, and which one. Enough to replay the same history from a link. */
 export interface Strike {
@@ -78,6 +80,8 @@ export class App {
   private scheduled: Strike[] = [];
   private seekTo = -1;
   private seenSamples = 0;
+  /** Off while advance() drives the loop, so tooling gets the same ticks on any machine. */
+  private budgeted = true;
   /** Listeners. Each list is called in order; modules in src/ui add themselves. */
   readonly onStart: (() => void)[] = [];
   readonly onFrame: ((dt: number) => void)[] = [];
@@ -289,7 +293,9 @@ export class App {
   /** Advance by `seconds` of wall time at 60 fps, then draw one frame (dev and capture tooling). */
   advance(seconds: number): { year: number; levels: number[]; organisms: number } {
     const frames = Math.round(seconds * 60);
+    this.budgeted = false;
     for (let f = 0; f < frames; f++) this.update(1 / 60);
+    this.budgeted = true;
     this.stage.render();
     const s = this.world.society;
     return { year: Math.floor(this.world.tick / TICKS_PER_YEAR), levels: [...s.levels], organisms: s.count };
@@ -347,12 +353,14 @@ export class App {
       const run = this.paused ? 0 : dt * (this.slow ?? this.speed);
       this.acc += run * TICKS_PER_SECOND;
       let n = 0;
+      const until = performance.now() + STEP_BUDGET;
       while (this.acc >= 1 && n < 24) {
         this.stepOnce();
         this.acc -= 1;
         n++;
+        if (this.budgeted && performance.now() > until) break;
       }
-      if (n === 24) this.acc = Math.min(this.acc, 1);
+      if (n === 24 || this.acc >= 1) this.acc = Math.min(this.acc, 1);
     }
     const alpha = Math.min(1, this.acc);
     const sel = this.selected;

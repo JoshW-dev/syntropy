@@ -38,7 +38,7 @@ Levels can only be reached in order.
 
 ## Looking inside
 
-Everything here reads the simulation and changes nothing in it, except the one button that removes a leader.
+The viewing tools here only read the simulation. The Environment panel, the paper's buttons and the button that removes a leader change it.
 
 - **Fold buttons.** The levels, the groups, the chronicle and the numbers each have a small button under them that folds the piece away. A button shows while the pointer is over its piece, and a folded piece leaves its name as the way back.
 - **Captions and a guided camera.** A narrator says what just happened and why no rule asked for it, and the camera moves in on it. The Look menu switches off the captions, the guided camera and the slow rotation (`R`).
@@ -49,11 +49,13 @@ Everything here reads the simulation and changes nothing in it, except the one b
 - **Food maps and a fingerprint.** The Environment panel has four food maps: the six fertile zones (the default, and the world the paper measured), an even plain, six tight islands, and a rich half beside a poor half. A dial sets how much food the world holds, the map applies when the world restarts, and the link carries both. The panel also measures the running society from outside: the share of organisms in groups of 15 or more, the share outside any group of 5, how many others each organism can see, the ranks below a leader, fights per 1,000 organisms, and how often a group of 20 or more outlives its leader. No rule reads the map's name or any of those numbers.
 - **Clear and murky water.** The Environment panel also picks the water: the usual water, clear, murky, a murky half beside a clear half, or pockets of murk. An organism's perception radius is the base radius times the clarity of the water it sits in, and nothing else about the water enters a rule. Murky water is drawn as a faint haze, the lens on a picked organism shows how far it sees there, and a world with two waters is measured once per water, side by side.
 - **A climate cycle.** The Environment panel also picks the climate: steady (the default), a mild cycle or a strong one, over 30, 60 or 120 years. The food every cell can hold is multiplied by one number that rises and falls with the tick, between 40% and 160% of the usual when mild and between 10% and 190% when strong, and nothing else about the climate enters a rule. The food stipple swells and fades with it, a dial beside the year shows where the cycle is, the narrator reports the first fall and the first recovery, and the History chart draws the food as a thin line over the groups.
+- **World size.** The Environment panel offers the usual room, double and four times the room, for organisms of the same size. At four times, a typical world holds about 2,200 organisms in 46 groups of 15 or more, and its largest group is about 1.5 times the usual.
+- **Inherited fear.** A slider lets each offspring fear a little more or less than its parent. It's off by default. When it's on, fear evolves, and the panel shows the average.
 - **The paper beside the world.** In the side pane the paper has buttons that run its claims in the world on the left: set fear to 0, start again with no fights, remove the largest group's leader. Two of its figures draw the running world over the 48-world result.
 
 ## The paper
 
-[Wade's Game of Society: From Cells to Government](https://syntropy-sim.vercel.app/paper/) is the full write-up: the model, the derivation of the allegiance rule (the Kelly criterion applied to Hobbes' bargain), the measurements, and the experiments. Those are a 48-world baseline, ablations of every ingredient, a phase diagram over fear and tax, an analysis of what makes a group survive its leader, and the search behind the lattice rule. Every number in it is filled in from the experiment output when the paper is built.
+[Wade's Game of Society: From Cells to Government](https://syntropy-sim.vercel.app/paper/) is the full write-up: the model, the derivation of the allegiance rule (the Kelly criterion applied to Hobbes' bargain), the measurements, and the experiments. Those are a 48-world baseline, ablations of every ingredient, a phase diagram over fear and tax, an analysis of what makes a group survive its leader, and the search behind the lattice rule. Every result in it is filled in from the experiment output when the paper is built.
 
 ## Tuning and experiments without graphics
 
@@ -76,7 +78,7 @@ y 42 *** Government: Blue 1 outlives its leader: 61% of 36 regroup under a new l
 npm run sweep -- --sets 200 --refine 90 --seeds 6 --ticks 9000
 ```
 
-The sweep searches 26 parameters on worker threads, refines around the best sets and confirms the winner on 16 seeds it never trained on. It scores worlds on whether every level appears in order at a pace you can watch, whether several groups coexist, and whether chains of command stay readable. The current defaults came out of it.
+The sweep searches 26 parameters on worker threads, refines around the best sets and confirms the winner on 16 seeds it never trained on. It scores worlds on whether every level appears in order at a pace you can watch, whether several groups coexist, and whether chains of command stay readable. The current defaults came out of an earlier run of it, except the follow distance, which was set by hand.
 
 ```bash
 npm run fingerprint -- --maps zones,plain,islands,halves --seeds 16 --ticks 12000
@@ -102,11 +104,35 @@ npm run figures
 npm run paper
 ```
 
-These regenerate the paper's data (about five minutes on 16 threads), draw its figures and rebuild it. `npm run paper:pdf` prints the PDF while the dev server is running.
+These regenerate the paper's data (about five minutes on 16 threads), draw its figures and rebuild it. `npm run paper:pdf` prints the PDF, and `npm run capture` retakes the screenshots. Both start a dev server when none is running and find the Chromium that Playwright has cached, or use `CHROME_PATH`.
+
+```bash
+npm run signal
+npm run fear
+npm run scale
+npm run sobol
+npm run inherit
+npm run environment
+```
+
+These are the paper's newer experiments, and each writes its data to `paper/data/` for `npm run figures`. `signal` asks how early a group's failure to survive its leader can be seen, scoring 13 measurements on worlds the fit never saw, and times how long groups last. `fear` counts every fight at seven values of fear. `scale` runs the same seeds in rooms 4 and 10 times bigger. `sobol` measures how much each of the 26 tuned parameters moves the society across the search box, and takes most of an hour on 16 threads. `inherit` lets fear pass to offspring, beside an idle trait that nothing reads. `environment` measures every food map, water and climate in the panel the same way, with a 60-year climate cycle.
+
+```bash
+npm run bench -- --size 10 --phases
+npm run digest
+```
+
+`bench` times the simulation per tick and per phase. `digest` hashes whole runs, so a change meant only to speed up the code can show it left every history as it was. `npm run frames` and `npm run first-visit` time the page in headless Chromium: the work in each frame at a given room size and speed, and what a first visit downloads and when its first moments arrive.
 
 ## How consistent it is
 
-All 48 seeded worlds in the paper's baseline climbed the whole ladder within 150 simulated years. The median world formed tribes in year 9.4, a hierarchy in year 22.8 and a government in year 37.8, which at the default speed comes about a minute after the first organism. The ablations switch off one ingredient at a time on 32 worlds each. Without fear of unallied neighbours nothing forms at all, while worlds with no fights, no tax or no kin preference still reached government every time. The phase diagram in the paper maps where in fear and tax each level stops appearing.
+All 48 seeded worlds in the paper's baseline climbed the whole ladder within 150 simulated years. The median world formed tribes in year 9.4, a hierarchy in year 22.8 and a government in year 37.8, which at the default speed comes about a minute after the first organism. The ablations switch off one ingredient at a time on 32 worlds each. Without fear of unallied neighbours nothing forms at all, while worlds with no fights, no tax or no kin preference still reached government every time. The phase diagram in the paper maps where in fear and tax government stops appearing.
+
+On 6 December 2026 a fresh clone of this repository re-ran the four experiments of the paper's first version and matched every number the paper quotes.
+
+## What doesn't last
+
+Fear is the one ingredient the choice needs, and it's set by hand. When organisms inherit it with small random changes, it fades in every world. In 80 worlds of 400 to 600 years it fell from 0.3, 1 or 2 to below 0.15, while an idle trait inherited the same way stayed near where it began on average. From the usual fear, government still forms first in every world, and the groups are gone by about year 320. Food is the likely cause. Members of a group graze the same ground, and in the same world and decade an organism alone stands on 2.3 times as much food and divides 4.2 times as often. Removing tax or making fights harsher doesn't change it.
 
 ## Running it
 
@@ -115,7 +141,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes a static site to `dist/`, with the simulation and the paper. It's Vite and Three.js with no server code, so a visit costs a few hundred kilobytes of static transfer and nothing else. On screens 1180px and wider the paper opens beside the world, and the divider drags to resize it or folds either side away. Space pauses, `N` makes a new world, `H` hides the interface, `P` folds the paper, `R` stops or starts the rotation, and `1` to `4` set the speed.
+`npm run build` writes a static site to `dist/`, with the simulation and the paper. The panel offers rooms up to four times the usual, and a link can open one up to 16 times (`?p=eyJzaXplIjoxMH0` is ten). A world that can't keep up with the chosen speed runs slower instead of dropping frames. It's Vite and Three.js with no server code, so a visit costs a few hundred kilobytes of static transfer and nothing else. On screens 1180px and wider the paper opens beside the world, and the divider drags to resize it or folds either side away. Space pauses, `N` makes a new world, `H` hides the interface, `P` folds the paper, `R` stops or starts the rotation, and `1` to `4` set the speed.
 
 ## Layout
 

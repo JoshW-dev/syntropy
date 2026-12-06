@@ -19,13 +19,13 @@
         <h1>Wade's Game of Society: From Cells to Government</h1>
         <p class="subtitle">Hierarchy and institutions among emergent organisms in a three-dimensional cellular world</p>
         <p class="author">The Syntropy Project</p>
-        <p class="date">November 2026 &middot; <a href="https://github.com/JoshW-dev/syntropy">github.com/JoshW-dev/syntropy</a></p>
+        <p class="date">November 2026, revised December 2026 &middot; <a href="https://github.com/JoshW-dev/syntropy">github.com/JoshW-dev/syntropy</a></p>
       </header>
 
       <section class="abstract">
         <h2>Abstract</h2>
         <p>
-          We ask whether beings that are themselves emergent can, through local interactions alone, give rise to hierarchy, and whether that hierarchy can become an institution that outlives the individuals at its top. The Game of Society couples two levels in one continuous world. A three-dimensional Life-like cellular automaton, in which a dead cell is born with 7 or 8 of its 26 neighbours alive and a live cell survives with 1 to 5, settles from noise into persistent forms. Each form that keeps its shape for twenty generations comes loose as an organism whose body is exactly its cells. Organisms eat from a regrowing resource field at a rate that scales with mass to the three-quarters power, grow and burn cells to balance their energy, divide by fission, fight, and die. They follow one another by a single rule: maximise the expected logarithm of retained resources, the product of the local odds of prevailing in a fight, the share kept after tax, a geometric control loss per rank of command, and small attention and distance costs. No rule mentions tribes, ranks, takeovers, splits, heirs or government. Of {{baselineLevels.Government.of|int}} seeded worlds run for 150 simulated years, {{baselineLevels.Tribes.reached|int}} formed kin chiefdoms, {{baselineLevels.Hierarchy.reached|int}} formed hierarchies that ruled other lineages, and {{baselineLevels.Government.reached|int}} produced a group whose members regrouped under one new leader after the old leader died, at median times of {{baselineLevels.Tribes.medianYear|f1}}, {{baselineLevels.Hierarchy.medianYear|f1}} and {{baselineLevels.Government.medianYear|f1}} simulated years. We define a social syntropy index, the normalised negentropy of the partition of organisms into groups, and use it as an order parameter. Ablations show that one ingredient is necessary: fear, the weight an organism gives to unallied mass nearby. Without it nothing forms, while actual fighting, tax and kinship change how much order forms but not whether it forms. A phase diagram in fear and tax shows a sequence of regimes from anarchy to government, with a boundary that a mean-field estimate predicts. Scrambling what the lower level passes up delays the first tribes but leaves the outcome unchanged. Whether a group survives its leader depends on how compact it is in space, and not on how concentrated its power was.
+          We ask whether beings that are themselves emergent can, through local interactions alone, give rise to hierarchy, and whether that hierarchy can become an institution that outlives the individuals at its top. The Game of Society couples two levels in one continuous world. A three-dimensional Life-like cellular automaton, in which a dead cell is born with 7 or 8 of its 26 neighbours alive and a live cell survives with 1 to 5, settles from noise into persistent forms. Each form that keeps its shape for twenty generations comes loose as an organism whose body is exactly its cells. Organisms eat from a regrowing resource field at a rate that scales with mass to the three-quarters power, grow and burn cells to balance their energy, divide by fission, fight, and die. They follow one another by a single rule: maximise the expected logarithm of retained resources, the product of the local odds of prevailing in a fight, the share kept after tax, a geometric control loss per rank of command, and small attention and distance costs. No rule mentions tribes, ranks, takeovers, splits, heirs or government. Of {{baselineLevels.Government.of|int}} seeded worlds run for 150 simulated years, {{baselineLevels.Tribes.reached|int}} formed kin chiefdoms, {{baselineLevels.Hierarchy.reached|int}} formed hierarchies that ruled other lineages, and {{baselineLevels.Government.reached|int}} produced a group whose members regrouped under one new leader after the old leader died, at median times of {{baselineLevels.Tribes.medianYear|f1}}, {{baselineLevels.Hierarchy.medianYear|f1}} and {{baselineLevels.Government.medianYear|f1}} simulated years. We define a social syntropy index, the normalised negentropy of the partition of organisms into groups, and use it as an order parameter. Ablations show that the choice itself needs one ingredient: fear, the weight an organism gives to unallied mass nearby. Without it nothing forms, while groups still form and reach government without fighting, without tax or without kinship. A phase diagram in fear and tax shows a sequence of regimes from anarchy to government, with a boundary that a mean-field estimate predicts. Scrambling what the lower level passes up delays the first tribes but leaves the outcome unchanged. Groups that are compact in space survive their leader a little more often, and nothing we measured before a leader's death predicts the outcome well. The fear has to be given. When organisms inherit it with small random changes, it fades in every world from every starting level we tried, and the groups dissolve with it. Organisms outside groups stand on more food and divide more often.
         </p>
         <p class="keywords"><b>Keywords:</b> emergence, cellular automata, agent-based models, dominance hierarchy, state formation, Tullock contests, Kleiber's law, negentropy, succession</p>
       </section>
@@ -43,7 +43,7 @@
         <li><b>One allegiance rule.</b> A single rule, derived as maximisation of expected log retained resources, produces joining, takeovers, splits, regrouping after a leader's death and the depth of chains of command. There is no separate rule for any of these.</li>
         <li><b>A test for government that assumes no succession rule.</b> When the leader of a group of 30 or more dies we record its members and ask, after a fixed window, whether at least 60% of them follow one new leader.</li>
         <li><b>An order parameter, a phase diagram and the necessary ingredient.</b> The social syntropy index &Sigma;, the normalised negentropy of the group partition; a phase diagram in fear and tax with a mean-field boundary; and ablations showing that fear of unallied neighbours is the one necessary ingredient.</li>
-        <li><b>A reproducible instrument.</b> An open, deterministic implementation that runs in a web browser, with a headless harness that regenerates every number and figure in this paper (Appendix B).</li>
+        <li><b>A reproducible instrument.</b> An open, deterministic implementation that runs in a web browser, with a headless harness that regenerates every result and figure in this paper (Appendix C).</li>
       </ol>
 
       <div class="figure">
@@ -78,7 +78,7 @@
         The world is the cube \([-1,1]^3\). Time advances in ticks. The lattice steps once every {{params.ticksPerGen|int}} ticks, and for readability we call 100 ticks a year. Figure 2 summarises the model and Table 1 in the appendix lists every parameter. Each random choice draws from a seeded generator, so a seed reproduces a world exactly, in the browser and in the headless harness alike.
       </p>
       <div class="figure">
-        <img src="./figures/schematic.svg" alt="Schematic: lattice cells, a form that holds, organisms that eat and fight, and a group drawn as a tree." />
+        <img loading="lazy" decoding="async" src="./figures/schematic.svg" alt="Schematic: lattice cells, a form that holds, organisms that eat and fight, and a group drawn as a tree." />
         <p class="caption"><b>Figure 2.</b> The model in one line. Cells follow a Life-like rule; a form that holds its shape for 20 generations comes loose as one organism made of those cells; organisms eat, grow, divide, fight and die; and each organism follows whoever offers it the most local safety after tax, which turns the population into trees of command.</p>
       </div>
 
@@ -148,7 +148,7 @@
       <p>and following \(j\), a member of group \(P\) at depth \(d_j\) with \(n_j\) direct followers, has</p>
       $$ \begin{aligned} U(j)={}&\ln\frac{a_i+M_P}{a_i+M_P+H-H_P}+\ln\!\bigl(1-\tau\,(1-r\,[\ell_i=\ell_j])\bigr)\\ &-\lambda\,(d_j+1)-c_a\,n_j-c_d\,\frac{\|x_j-x_i\|}{R}. \end{aligned} \label{ujoin}$$
       <p>
-        The current choice receives a small bonus \(\beta\), and the organism picks an option with probability proportional to \(e^{U/T}\). Within one group all candidate leaders offer the same protection, so the remaining terms decide which member to attach to: a shallow one, with few direct followers, nearby.
+        The current choice receives a small bonus \(\beta\), and the organism picks an option with probability proportional to \(e^{U/T}\). Within one group all candidate leaders offer the same protection, so the organism weighs each group through one member, the one that minimises \(c_a\,n_j+c_d\,\|x_j-x_i\|/R\): the nearest, when the attention cost \(c_a\) is zero as in the tuned model. In its own group it keeps its present leader unless another member is cheaper by more than \(\beta\). That member's rank then enters the group's score through \(\lambda\,(d_j+1)\).
       </p>
       <div class="try" data-try="choice"></div>
       <h4>Derivation</h4>
@@ -195,7 +195,7 @@
         <i>Tuning.</i> We did not assume a parameter regime; we searched for one. A score rewards worlds in which every level appears in order at a pace a viewer can follow (Tribes near 600 to 2,000 ticks, Hierarchy near 1,500 to 3,600, Government near 2,700 to 6,000), several major groups coexist and hold most of the population, chains of command stay within about a dozen ranks, and some takeovers, splits and collapses occur. A random search over 27 parameters (200 sets, six seeds each) was followed by three rounds of local refinement around the best sets, a second refinement that added the depth term, and a confirmation on 16 seeds that the search never used. The search ran with the earlier movement rule of Section 3.4. When we removed its offset, groups bunched around their leaders, grazed a smaller volume and settled near 300 organisms instead of 450, so we widened the follow distance \(d_f\) from 0.030 to 0.036, which restored the earlier population on 24 test worlds. Every other tuned value is unchanged, and all results below use the final rule. This is a deliberate selection, and it shapes what the results can claim. They show that a region of parameter space exists in which these structures emerge from the rules of Section 3, and they measure how large that region is and which ingredients it needs. They do not show that every parameter setting produces government.
       </p>
       <p>
-        <i>Experiments.</i> E1 runs 48 worlds for 15,000 ticks each with the tuned parameters. E2 runs eleven conditions on 32 worlds for 12,000 ticks, each switching off one ingredient, weakening fear, or scrambling what the lattice passes up. E3 crosses nine values of the fear weight \(\omega\in[0,1.4]\) with seven tax rates \(\tau\in[0,0.9]\), and separately seven tax rates with six fight rates \(\phi\in[0,0.12]\), ten worlds per cell and 120 years each. E4 scores 222 lattice rules. Proportions carry 95% Wilson intervals (Wilson 1927). Seeds differ between experiments, and E2 and E3 never reuse the tuning seeds.
+        <i>Experiments.</i> E1 runs 48 worlds for 15,000 ticks each with the tuned parameters. E2 runs the full model and ten conditions on 32 worlds each for 12,000 ticks, switching off one ingredient, weakening fear, or scrambling what the lattice passes up. E3 crosses nine values of the fear weight \(\omega\in[0,1.4]\) with seven tax rates \(\tau\in[0,0.9]\), and separately seven tax rates with six fight rates \(\phi\in[0,0.12]\), ten worlds per cell and 120 years each. E4 scores 222 draws of a lattice rule, 212 of them distinct. E5 follows every group of 20 or more toward its leader's death in 32 training and 32 held-out worlds. E6 counts every fight at seven values of fear, 16 worlds each. E7 runs 16 worlds in rooms 1, 4 and 10 times the usual volume. E8 varies all 26 searched parameters at once on {{sobol.worlds|int}} worlds. E9 lets organisms inherit fear, in {{inherit.worlds|int}} worlds. E10 measures the browser's food maps, waters and climates, {{environment.seeds|int}} worlds each. Intervals, where given, are 95% Wilson intervals for proportions (Wilson 1927) and 95% bootstrap intervals over worlds for the rest. Seeds differ between experiments, and none reuses the tuning seeds.
       </p>
 
       <h2>6&nbsp;&nbsp;Results</h2>
@@ -208,15 +208,17 @@
 
       <h3>6.2&nbsp;&nbsp;The ladder across worlds</h3>
       <p>
-        Figure 4 shows the share of worlds that had reached each level by each year. Tribes appeared in {{baselineLevels.Tribes.reached|int}} of {{baselineLevels.Tribes.of|int}} worlds (median year {{baselineLevels.Tribes.medianYear|f1}}), multi-lineage hierarchies in {{baselineLevels.Hierarchy.reached|int}} (median year {{baselineLevels.Hierarchy.medianYear|f1}}, interquartile range {{baselineLevels.Hierarchy.q25|f1}} to {{baselineLevels.Hierarchy.q75|f1}}), and government in {{baselineLevels.Government.reached|int}} (median year {{baselineLevels.Government.medianYear|f1}}, 95% interval for the share {{baselineLevels.Government.ci95.0|pct}} to {{baselineLevels.Government.ci95.1|pct}}). At the browser's default speed of 60 ticks per second, the median world reaches government a little under a minute after the first organism appears.
+        Figure 4 shows the share of worlds that had reached each level by each year. Tribes appeared in {{baselineLevels.Tribes.reached|int}} of {{baselineLevels.Tribes.of|int}} worlds (median year {{baselineLevels.Tribes.medianYear|f1}}), multi-lineage hierarchies in {{baselineLevels.Hierarchy.reached|int}} (median year {{baselineLevels.Hierarchy.medianYear|f1}}, interquartile range {{baselineLevels.Hierarchy.q25|f1}} to {{baselineLevels.Hierarchy.q75|f1}}), and government in {{baselineLevels.Government.reached|int}} (median year {{baselineLevels.Government.medianYear|f1}}, 95% interval {{baselineLevels.Government.medianCi.0|f1}} to {{baselineLevels.Government.medianCi.1|f1}}; for the share {{baselineLevels.Government.ci95.0|pct}} to {{baselineLevels.Government.ci95.1|pct}}). At the browser's default speed of 60 ticks per second, the median world reaches government a little under a minute after the first organism appears.
       </p>
+      <div class="figrow">
       <div class="figure">
-        <img src="./figures/transition.svg" alt="Lattice population falls while organisms rise." />
+        <img loading="lazy" decoding="async" src="./figures/transition.svg" alt="Lattice population falls while organisms rise." />
         <p class="caption"><b>Figure 3.</b> The hand-off between levels, medians across 48 worlds, each curve scaled to its own peak. Live lattice cells (gold) fall as forms come loose (green, cumulative) and drop to zero when the lattice ends, and the organism population (blue) grows by detachment and then by fission.</p>
       </div>
       <div class="figure">
-        <img src="./figures/levels.svg" alt="Cumulative share of worlds reaching each level over 150 years." />
+        <img loading="lazy" decoding="async" src="./figures/levels.svg" alt="Cumulative share of worlds reaching each level over 150 years." />
         <p class="caption"><b>Figure 4.</b> Share of 48 worlds that had reached each level by a given year. Levels are recognised only in order, so each curve lies below the one before it.</p>
+      </div>
       </div>
 
       <h3>6.3&nbsp;&nbsp;Order through time</h3>
@@ -225,14 +227,14 @@
       </p>
       <div class="try" data-try="history"></div>
       <div class="figure">
-        <img src="./figures/order.svg" alt="Syntropy and related order parameters over time." />
+        <img loading="lazy" decoding="async" src="./figures/order.svg" alt="Syntropy and related order parameters over time." />
         <p class="caption"><b>Figure 5.</b> Order parameters through time: the syntropy index &Sigma; (blue, median and interquartile band), the share of organisms in major groups (green) and the share in the largest group (red, dashed). 48 worlds.</p>
       </div>
 
 
       <h3>6.4&nbsp;&nbsp;Which ingredients are necessary</h3>
       <p>
-        Table 4 switches off one ingredient at a time on 32 worlds each. Two ingredients are necessary. Without the allegiance choice no group ever forms, and every organism fights every other one it touches. Without fear, the weight \(\omega\) on unallied mass in \eqref{uindep} and \eqref{ujoin}, the result is the same: an organism that fears no one has no reason to pay tax to anyone, and the world stays anarchic. With half the fear (\(\omega=0.5\)) tribes and hierarchies still form in every world, but government appears in only {{ablations.8.government|pct}} of them and about twice as late, with less order and four times as many fights, because organisms stay independent longer and collide.
+        Table 3 switches off one ingredient at a time on 32 worlds each. Two ingredients are necessary. Without the allegiance choice no group ever forms, and every organism may fight every other one it touches. Without fear, the weight \(\omega\) on unallied mass in \eqref{uindep} and \eqref{ujoin}, the result is the same: an organism that fears no one has no reason to pay tax to anyone, and the world stays anarchic. This follows from the rule itself. At \(\omega=0\) every leader scores at least 0.38 below standing alone, so at the tuned choice noise an organism would follow one less than once in \(10^{9}\) choices, and {{fear.seeds|int}} such worlds made {{fear.w0.joinsTotal|int}} joins between them. With half the fear (\(\omega=0.5\)) tribes and hierarchies still form in every world, but government appears in only {{ablations.8.government|pct}} of them ({{fear.w0_5.government|int}} of {{fear.seeds|int}} in a second set of seeds) and about twice as late, with less order and four times as many fights.
       </p>
       <div class="try" data-try="no-fear"></div>
       <p>
@@ -240,7 +242,7 @@
       </p>
       <div class="try" data-try="no-fights no-control-loss"></div>
       <table>
-        <caption><b>Table 4.</b> Ablations, 32 worlds per condition over 120 years. Shares of worlds that reached each level; median syntropy and median deepest chain over the second half; median year each level was reached.</caption>
+        <caption><b>Table 3.</b> Ablations, 32 worlds per condition over 120 years. Shares of worlds that reached each level; median syntropy over the second half; median deepest chain over the run; median year each level was reached.</caption>
         <thead><tr><th>Condition</th><th class="num">Tribes</th><th class="num">Hier.</th><th class="num">Gov.</th><th class="num">&Sigma;</th><th class="num">Depth</th><th class="num">Fights</th><th class="num">Gov. year</th></tr></thead>
         <tbody>
           <tr><td>Full model</td><td class="num">{{ablations.0.tribes|pct}}</td><td class="num">{{ablations.0.hierarchy|pct}}</td><td class="num">{{ablations.0.government|pct}}</td><td class="num">{{ablations.0.syntropy|f2}}</td><td class="num">{{ablations.0.maxDepth|int}}</td><td class="num">{{ablations.0.fights|int}}</td><td class="num">{{ablations.0.tGov|f1}}</td></tr>
@@ -265,8 +267,8 @@
       <div class="try" data-try="high-tribute"></div>
       <div class="figure">
         <div class="pair">
-          <img src="./figures/phase-fear-gov.svg" alt="Share of worlds reaching government over fear and tax." />
-          <img src="./figures/phase-fear-syntropy.svg" alt="Median syntropy over fear and tax." />
+          <img loading="lazy" decoding="async" src="./figures/phase-fear-gov.svg" alt="Share of worlds reaching government over fear and tax." />
+          <img loading="lazy" decoding="async" src="./figures/phase-fear-syntropy.svg" alt="Median syntropy over fear and tax." />
         </div>
         <p class="caption"><b>Figure 6.</b> Phase diagram over fear \(\omega\) and tax \(\tau\), ten worlds per cell, 120 years each. Left: percentage of worlds that reached government. Right: median syntropy over the second half. The tuned model sits at \(\omega=1\), \(\tau={{params.society.tribute|f2}}\).</p>
       </div>
@@ -287,48 +289,47 @@
 
       <h3>6.6&nbsp;&nbsp;What survives a leader's death</h3>
       <p>
-        Across the 48 worlds, {{succession.n|int}} leaders of groups with 20 or more members died, and {{succession.survived|int}} of those groups passed the succession test. We expected the outcome to depend on how concentrated power was when the leader died, since a dominant branch would seem to give the former members an obvious place to converge. It does not. The survival rate is close to flat across the share of the group held by its largest direct branch, from about a fifth to nearly all of it (Figure 7, left). What predicts survival is geometry. Groups whose members sat within 0.8 perception radii of their centre on average passed the test {{succession.bySpread.1.rate|pct}} of the time, against {{succession.bySpread.2.rate|pct}} for groups spread to between 0.8 and 1.2 radii, and almost no group spread wider (Figure 7, right).
+        Across the 48 worlds, {{succession.n|int}} leaders of groups with 20 or more members died, and {{succession.survived|int}} of those groups passed the succession test. We expected the outcome to depend on how concentrated power was when the leader died, since a dominant branch would seem to give the former members an obvious place to converge. It does not: between {{succession.heirLo|pct}} and {{succession.heirHi|pct}} of groups survived, whatever share of the group its largest direct branch held. Geometry matters more. Groups whose members sat within 0.8 perception radii of their centre on average passed the test {{succession.bySpread.1.rate|pct}} of the time, against {{succession.bySpread.2.rate|pct}} for groups spread to between 0.8 and 1.2 radii, and almost no group spread wider (Figure 7, left).
       </p>
       <div class="try" data-try="kill-king"></div>
       <div class="figure">
         <div class="pair">
-          <img src="./figures/succession-heir.svg" alt="Survival rate against the largest branch's share: roughly flat." />
-          <img src="./figures/succession-spread.svg" alt="Survival rate against spatial spread: falls for spread groups." />
+          <img loading="lazy" decoding="async" src="./figures/succession-spread.svg" alt="Survival rate against spatial spread: falls for spread groups." />
+          <img loading="lazy" decoding="async" src="./figures/signal.svg" alt="Held-out AUC of four measurements against years before the leader's death: all between 0.5 and 0.6." />
         </div>
-        <p class="caption"><b>Figure 7.</b> Survival of the succession test for groups of 20 or more, with 95% Wilson bands, binned by the largest direct branch's share of the group at the leader's death (left) and by the group's mean distance from its centre in perception radii (right). Bins with fewer than ten successions are omitted.</p>
+        <p class="caption"><b>Figure 7.</b> Left: survival of the succession test for groups of 20 or more, with 95% Wilson bands, by the group's mean distance from its centre in perception radii; bins with fewer than ten successions are omitted. Right: how well four measurements of a group warn that it will fail the test, by how long before the leader's death they were taken. AUC on {{signal.testWorlds|int}} held-out worlds, where 0.5 is chance; the band is the 95% interval for the number of ranks.</p>
       </div>
       <p>
-        The mechanism follows from the allegiance rule. At the moment of death every former member evaluates the same thing: the mass of each neighbouring branch, as protection if it joins and as threat if it does not. In a compact group every former member sees nearly every branch, so their evaluations agree and they converge on one group whatever its share. In a dispersed group each former member sees a different neighbourhood, the evaluations disagree, and the group divides along the lines of who could see whom. In this model the institution that survives the leader's death is spatial cohesion, and power concentration adds nothing to it.
+        The allegiance rule suggests why. At the moment of death every former member weighs the mass of each neighbouring branch, as protection if it joins and as threat if it does not. In a compact group members see more of the same branches, so their choices should agree more often whatever the shares. In a dispersed group each sees a different neighbourhood, and the group can divide along the lines of who could see whom.
       </p>
       <p>
-        The government threshold is an observer's choice, so Table 3 reports the share of successions in groups of 30 or more that would pass at other thresholds. The ladder's Government level is reached in a world when one succession passes, so its timing is insensitive to the threshold over this range; the share of successions that pass is not.
+        The outcome is hard to foresee all the same. In {{signal.allWorlds|int}} further worlds we took thirteen measurements of every group each half year, among them its size, ranks, spread and branches, the margin of its members' choices and the unallied mass around them, and asked how well each one separates the groups that later failed from those that held. Fitted on half of the worlds and scored on the other half, the best reached an AUC of {{signal.maxAuc|f2}}, where 0.5 is chance (Figure 7, right). Deeper and larger groups fail a little more often, up to ten years ahead, and all thirteen together do no better than the best one. What we measured before a death explains little of what follows it.
       </p>
-      <table>
-        <caption><b>Table 3.</b> Share of the {{thresholds.0.n|int}} successions in groups of 30 or more that kept at least the given share of members under one new leader after \(W\) ticks.</caption>
-        <thead><tr><th>Kept at least</th><th class="num">50%</th><th class="num">60% (used)</th><th class="num">70%</th><th class="num">80%</th><th class="num">90%</th></tr></thead>
-        <tbody><tr><td>Share of successions</td><td class="num">{{thresholds.0.share|pct}}</td><td class="num">{{thresholds.1.share|pct}}</td><td class="num">{{thresholds.2.share|pct}}</td><td class="num">{{thresholds.3.share|pct}}</td><td class="num">{{thresholds.4.share|pct}}</td></tr></tbody>
-      </table>
+      <p>
+        The government threshold is an observer's choice. Of the {{thresholds.0.n|int}} successions in groups of 30 or more, {{thresholds.1.share|pct}} had 60% of their members under one leader at the end of the window, {{thresholds.0.share|pct}} had half, {{thresholds.2.share|pct}} had 70%, {{thresholds.3.share|pct}} had 80% and {{thresholds.4.share|pct}} had 90%. The test also asks that the leader is new, and {{succession.bigPassed|pct}} passed it, since some groups were absorbed by one that already stood. A world reaches the Government level when one succession passes, so its timing hardly depends on the threshold.
+      </p>
 
       <h3>6.7&nbsp;&nbsp;Size, rank and inequality</h3>
       <p>
         At the end of the baseline runs the {{sizes.n|int}} standing groups had a median size of {{sizes.median|int}} organisms, a 90th percentile of {{sizes.p90|int}} and a largest of {{sizes.max|int}} (Figure 8, left). The distribution is skewed but bends downward on logarithmic axes, so the largest groups are bounded rather than scale-free. That is the signature of the two brakes in Section 7.1: a group cannot protect members beyond its perception radius, and control loss taxes every rank.
       </p>
       <p>
-        Stored energy is stratified by rank, but only mildly (Figure 8, right). Leaders held a median of {{rankEnergy.0.median|f2}} units of energy per cell against {{rankEnergy.1.median|f2}} for their direct followers and {{rankEnergy.3.median|f2}} three ranks down. The gradient is shallow because the tuned tax rate is low (\(\tau={{params.society.tribute|f2}}\)) and because leaders convert surplus into cells and offspring rather than storing it: by \eqref{cascade} tax ends up as fission, and fission adds kin to the group.
+        Stored energy is stratified by rank, but only mildly (Figure 8, right). Leaders held a median of {{rankEnergy.0.median|f2}} units of energy per cell against {{rankEnergy.1.median|f2}} for their direct followers and {{rankEnergy.3.median|f2}} three ranks down. The gradient is shallow, probably because the tuned tax rate is low (\(\tau={{params.society.tribute|f2}}\)) and because leaders convert surplus into cells and offspring rather than storing it: by \eqref{cascade} tax ends up as fission, and fission adds kin to the group.
+      </p>
+      <p>
+        Groups are closer to chains than to trees. In the final states of the worlds of E5 an organism with followers had {{trees.spanMean|f1}} of them on average, and in groups of 20 or more the ranks grew by a factor of only {{trees.rankRatioGeoMean|f2}} from one to the next (geometric mean), although the top leader had about five direct followers. A joiner attaches to the nearest member of a group whatever its rank (Section 3.7), which favours chains. Larger groups last longer. Groups that peaked at 5 to 14 members stood for a median of {{lifetimes.c0.median|f1}} years and groups that reached 30 or more for {{lifetimes.c2.median|f1}} (Kaplan and Meier 1958), though part of that gap is built in, since a group needs time to grow.
       </p>
       <div class="figure half">
         <div class="pair">
-          <img src="./figures/sizes.svg" alt="Complementary cumulative distribution of group sizes on log-log axes." />
-          <img src="./figures/rank-energy.svg" alt="Stored energy per cell by rank." />
+          <img loading="lazy" decoding="async" src="./figures/sizes.svg" alt="Complementary cumulative distribution of group sizes on log-log axes." />
+          <img loading="lazy" decoding="async" src="./figures/rank-energy.svg" alt="Stored energy per cell by rank." />
         </div>
         <p class="caption"><b>Figure 8.</b> Left: share of groups at least a given size, pooled over the final states of 48 worlds, on logarithmic axes. Right: stored energy per cell by rank of command, median across worlds with the interquartile band; rank 0 is a leader or an organism that follows no one.</p>
       </div>
 
-
-
       <h3>6.8&nbsp;&nbsp;Does the lower level matter?</h3>
       <p>
-        Three controls scramble what the lattice passes up while keeping the bodies and their timing. Shuffling lineages gives each form a random lineage, scattering founders drops each form at a random place, and moving the food puts the fertile zones away from the homelands. None of them stops the ladder, and none changes the second-half syntropy or depth by more than sampling noise (Table 4). They do change its early timing. Tribes appear in year {{ablations.9.tTribes|f1}} with shuffled lineages and year {{ablations.10.tTribes|f1}} with scattered founders, against {{ablations.0.tTribes|f1}} when forms keep the place and lineage the lattice gave them, because the lattice delivers kin already clustered.
+        Three controls scramble what the lattice passes up while keeping the bodies and their timing. Shuffling lineages gives each form a random lineage, scattering founders drops each form at a random place, and moving the food puts the fertile zones away from the homelands. None of them stops the ladder, and none changes the second-half syntropy or depth by more than sampling noise (Table 3). They do change its early timing. Tribes appear in year {{ablations.9.tTribes|f1}} with shuffled lineages and year {{ablations.10.tTribes|f1}} with scattered founders, against {{ablations.0.tTribes|f1}} when forms keep the place and lineage the lattice gave them, because the lattice delivers kin already clustered.
       </p>
       <p>
         The answer is partly negative, and the negative part is informative. The lattice gives each organism its body (mass, shape, the moment it appears) and gives the population its first geography, and those matter for the first decade. The social level then forgets them. The endpoint depends on the social rule and on two numbers, fear and tax, and not on the details of how its agents were assembled. Physicists call this universality: different microscopic rules flow to the same large-scale behaviour.
@@ -337,38 +338,64 @@
 
 
       <div class="figure half">
-        <img src="./figures/rules.svg" alt="Lattice rules: forms that hold against lattice fill." />
+        <img loading="lazy" decoding="async" src="./figures/rules.svg" alt="Lattice rules: forms that hold against lattice fill." />
         <p class="caption"><b>Figure 9.</b> The lattice-rule search: for each of 222 birth and survival rules, the number of forms holding their shape at generation 120 against the share of the lattice alive, averaged over two seeds on a \(40^3\) lattice. Most rules leave nothing that holds or fill the lattice. The model's rule (red) leaves {{rules.chosen.holding|f1}} holding forms while filling {{rules.chosen.fill|pct1}} of the lattice; Bays' three-dimensional Life (gold) leaves {{rules.bays.holding|f1}}.</p>
       </div>
+
+      <h3>6.9&nbsp;&nbsp;Sensitivity to the tuned parameters</h3>
+      <p>
+        The search of Section 5 chose one point in a box of parameters, 26 of which are still in the model. We varied all 26 at once over the box in Saltelli's design (Saltelli et al. 2010) and computed each one's total-effect index (Jansen 1999), the share of an outcome's variance that involves it, alone or with others. A dummy that changes only the seed marks the noise floor. Government is rare in the box. Of {{sobol.base|int}} settings drawn at random only {{sobol.govShare|pct}} reached it within {{sobol.years|int}} years, and the dummy alone scores {{sobol.gov.dummy.T|f2}} on that outcome, so this sample cannot rank the parameters behind it. For syntropy the floor is {{sobol.syn.dummy.T|f2}}, and the seven highest indices all belong to terms of the allegiance rule: tax ({{sobol.syn.tribute.T|f2}}), the kin factor on threat ({{sobol.syn.kinPeace.T|f2}}), control loss ({{sobol.syn.controlLoss.T|f2}}), the attention cost ({{sobol.syn.attention.T|f2}}), the distance cost ({{sobol.syn.distanceCost.T|f2}}), the kin discount on tax ({{sobol.syn.kinShare.T|f2}}) and the loyalty bonus ({{sobol.syn.loyalty.T|f2}}). The population follows the food, through the width of the fertile zones ({{sobol.pop.zoneSigma.T|f2}}) and the regrowth rate ({{sobol.pop.regrow.T|f2}}).
+      </p>
+
+      <h3>6.10&nbsp;&nbsp;Does fear last when it is inherited?</h3>
+      <p>
+        The model gives every organism the same fear and never lets it change. Would it last if organisms carried it themselves? In E9 each organism has its own fear, and an offspring takes its parent's times a random factor, typically within {{inherit.drift|pct}} of one. An idle trait that no rule reads is inherited the same way, so whatever it does is chance. Sixteen worlds each started from a fear of 0.3, 1 and 2 and ran for {{inherit.usual.years|int}} years (Figure 10). Fear fell in all of them, to {{inherit.low.end|f2}}, {{inherit.usual.end|f2}} and {{inherit.high.end|f2}} on average, while the idle trait ended between {{inherit.idleLo|f2}} and {{inherit.idleHi|f2}} times its first value on average. Government came first. All {{inherit.usual.government|int}} worlds that started at the model's fear reached it. By year {{inherit.usual.halfYear|int}} their fear had halved, and by year {{inherit.usual.dissolvedYear|int}} fewer than 5% of their organisms lived in groups of 15 or more.
+      </p>
+      <div class="try" data-try="inherited-fear"></div>
+      <div class="figure">
+        <div class="pair">
+          <img loading="lazy" decoding="async" src="./figures/inherit-fear.svg" alt="Mean fear over 600 years from three starting levels: all fall to about 0.05, while an idle trait stays near 1." />
+          <img loading="lazy" decoding="async" src="./figures/inherit-groups.svg" alt="Share of organisms in groups over the same 600 years: it rises, then falls to zero." />
+        </div>
+        <p class="caption"><b>Figure 10.</b> Inherited fear, means over 16 worlds per line. Left: the geometric mean of fear in the population from three starting levels, on a logarithmic axis, and the idle trait in the worlds that started at 1 (dashed). Right: the share of organisms in groups of 15 or more in the same worlds.</p>
+      </div>
+      <p>
+        Food is the likely cause. Members of a group sit close together and graze the same ground. Compared within one world and one decade over the first 300 years from the model's fear, an organism standing alone had {{inherit.usual.foodRatio|f1}} times as much food under it as a member of a group, and divided {{inherit.usual.birthRatio|f1}} times as often. (Later the population stands at the simulation's limit of 1,400.) Two controls of 16 worlds each changed nothing: fear fell in every world without tax, and in every world with fights four times as likely that cost four cells each. What fear protects against is rare here. At the model's fear an organism alone loses a fight about once in {{fear.yearsPerLossAlone|int}} years, at the price of one cell. So the fear that builds government costs more offspring than it saves, and selection wears it away.
+      </p>
 
       <h2>7&nbsp;&nbsp;Discussion</h2>
       <h3>7.1&nbsp;&nbsp;Fear is the engine; everything else shapes</h3>
       <p>
-        The ablations single out one ingredient. Organisms gather into groups because unallied mass nearby is a threat, and joining the strongest neighbour is the cheapest way to make it go away. A group that grows becomes the safest option for the organisms around it, so it grows further. This is the positive feedback that Bonabeau, Theraulaz and Deneubourg (1995) identified in dominance hierarchies, acting here on groups, and it needs no fights to run: perceived threat is enough. Fights, tax and kinship modulate it. Fights move cells from losers to winners, and removing them leaves the timing of government almost where it was (year {{ablations.0.tGov|f1}} with fights, year {{ablations.2.tGov|f1}} without). Tax makes joining costly and so lowers syntropy, while also feeding leaders, who convert it into fission and therefore into more members (Section 3.6). Kinship softens threat and tax inside a lineage and so shapes who joins whom.
+        The ablations single out one ingredient. Organisms gather into groups because unallied mass nearby is a threat, and joining the strongest neighbour is the cheapest way to make it go away. A group that grows becomes the safest option for the organisms around it, so it grows further. This is the positive feedback that Bonabeau, Theraulaz and Deneubourg (1995) identified in dominance hierarchies, acting here on groups, and it needs no fights to run: perceived threat is enough. The fear itself is given to the organisms, and it does not last when they inherit it (Section 6.10).
+      </p>
+      <p>
+        Fights, tax and kinship modulate the feedback. Fights move cells from losers to winners, and removing them leaves the timing of government almost where it was (year {{ablations.0.tGov|f1}} with fights, year {{ablations.2.tGov|f1}} without). Tax makes joining costly and so lowers syntropy, while also feeding leaders, who convert it into fission and therefore into more members (Section 3.6). Kinship softens threat and tax inside a lineage and so shapes who joins whom.
       </p>
       <p>
         Two brakes keep the feedback from producing one empire. Protection is counted only within the perception radius, so a group cannot protect, and therefore cannot hold, members far from its mass. Control loss taxes every rank, so long chains stop being worth joining. Removing control loss lets chains run to a median of {{ablations.5.maxDepth|int}} ranks and raises the largest group's share, which confirms that it is the brake on depth. The balance between feedback and brakes produces many groups of moderate size, rising and falling, and keeps &Sigma; in the middle of its range.
       </p>
       <h3>7.2&nbsp;&nbsp;Government without an heir</h3>
       <p>
-        When a leader dies the model does nothing special. Its direct followers find themselves at the roots of separate groups standing next to one another, each followed by its own branch. At their next choice each former member weighs the mass of every branch it can see, as protection if it joins and as threat if it does not, with kinship softening both. Weber described the death of a leader as the crisis in which authority either becomes an institution or dissolves (Weber 1922). In this model the crisis is settled by how the group was arranged in space at the moment of death. In a compact group every former member sees the same branches, their choices agree and the group reforms around one of them. In a dispersed group the former members see different neighbourhoods and the group splits along the lines of who could see whom (Section 6.6). Cohesion in space does the work that succession law, legitimacy and loyalty do in human states, and nothing in the model had to be added for it.
+        When a leader dies the model does nothing special. Its direct followers find themselves at the roots of separate groups standing next to one another, each followed by its own branch. At their next choice each former member weighs the mass of every branch it can see, as protection if it joins and as threat if it does not, with kinship softening the threat and the tax. Weber described the death of a leader as the crisis in which authority either becomes an institution or dissolves (Weber 1922). In this model how the group was arranged in space at the moment of death tilts the crisis. A compact group reforms under one leader a little more often than a dispersed one (Section 6.6). Cohesion in space does part of the work that succession law, legitimacy and loyalty do in human states, and nothing in the model had to be added for it. It leaves most of the outcome unexplained.
       </p>
       <h3>7.3&nbsp;&nbsp;Relation to theories of the state</h3>
       <p>
         The trajectory of a typical world follows the anthropological sequence of band, tribe, chiefdom and state (Service 1962) without encoding it. While lineages occupy separate homelands, the only threats are kin, whose threat is discounted, and organisms gather into kin-led groups. When populations grow into one another, threats come from strangers and the safest option is often a stronger stranger, which produces hierarchies that rule other lineages. This is Carneiro's circumscription argument reduced to its ingredients: productive land, growth and the cost of standing alone among neighbours who are stronger (Carneiro 1970). The allegiance rule itself is Hobbes' social contract made local and continuous, since every organism renews its contract every few seconds and may move it to another leader (Hobbes 1651). Leaders store more energy per cell than their followers (Section 6.7), but the gradient is shallow, closer to Fried's ranked societies, where status is unequal and wealth nearly equal, than to his stratified ones (Fried 1967).
       </p>
+      <p>
+        Two figures from history give a loose scale. Of 79 autocrats who died in office between 1946 and 2012, 87% left a regime that was still in power a year later (Kendall-Taylor and Frantz 2016). In the model {{signal.share|pct}} of groups of 20 or more regrouped, though that counts members where the historical figure counts regimes, and a model year has no calendar behind it. The shape of command differs. Nested human groups grow three to four times larger from one level to the next (Zhou et al. 2005; Hamilton et al. 2007), while the model's groups widen by a factor of {{trees.rankRatioGeoMean|f2}} per rank on average.
+      </p>
       <h3>7.4&nbsp;&nbsp;Assumptions and limitations</h3>
-      <p>We list the assumptions that most affect what the results can claim.</p>
       <ol>
         <li><b>Selected parameters.</b> The parameters were chosen by search for worlds in which the phenomena appear (Section 5). The results establish that such a region exists and measure its size and dependencies. They do not establish that hierarchy or government is generic across all settings, and the phase diagram shows regions where neither appears.</li>
         <li><b>A selected lattice rule.</b> The lattice rule was chosen for producing many forms that hold. Most rules produce no organisms at all, either because nothing holds or because everything fuses.</li>
         <li><b>Fertile homelands.</b> Food capacity is centred on the six lineage homelands, coupling the geography of the social level to the lower level. Section 6.8 measures what happens when the zones are placed at random.</li>
-        <li><b>Homogeneous, non-learning agents.</b> Every organism uses the same rule with the same parameters. Heterogeneity comes only from mass, lineage, position, age and history. There is no learning, memory beyond loyalty, or evolution of strategies; selection acts only through differential survival and fission.</li>
+        <li><b>Homogeneous, non-learning agents.</b> Every organism uses the same rule with the same parameters. Heterogeneity comes only from mass, lineage, position, age and history. There is no learning and no memory beyond loyalty. Strategies do not evolve in the model, and when fear does, it fades and the groups go with it (Section 6.10).</li>
         <li><b>Myopic choice.</b> Each organism estimates its options from the current positions of its neighbours and does not anticipate their choices. The rule is a best response to a snapshot. It is not an equilibrium of a game.</li>
         <li><b>Coarse kinship.</b> Kinship is shared lineage, so relatedness is binary and constant. Real relatedness is graded and decays with genealogical distance.</li>
         <li><b>Simple economics and war.</b> Tax is a fixed rate for every leader, with no bargaining, competition between leaders on tax, or redistribution. A fight is decided by local mass alone, with no technology, terrain, fatigue or alliances between groups.</li>
         <li><b>Observer-defined levels.</b> The thresholds in Table 2 are choices of the observer. They do not act on the simulation, and Section 6.6 reports how the share of successions counted as government varies with the threshold.</li>
-        <li><b>Scale.</b> Worlds hold a few hundred organisms ({{baselineLate.popMedian|int}} in the median world's second half) in a small cube. We have not tested how the results scale with the size of the world.</li>
+        <li><b>Scale.</b> The tuned worlds hold a few hundred organisms in a small cube. In rooms 4 and 10 times the volume, with the organisms' own lengths shrunk by the cube root, the same {{scale.seeds|int}} seeds held {{scale.s4.population|int}} and {{scale.s10.population|int}} organisms at the median against {{scale.s1.population|int}}, and every world reached government. There were {{scale.s10.groups|int}} major groups at 10 times against {{scale.s1.groups|int}}, and the largest grew only from {{scale.s1.largest|int}} to {{scale.s10.largest|int}} members.</li>
         <li><b>Determinism.</b> A seed reproduces a world exactly within one JavaScript engine. Different engines can round transcendental functions differently and diverge over long runs.</li>
       </ol>
       <h3>7.5&nbsp;&nbsp;What is new</h3>
@@ -378,7 +405,7 @@
 
       <h2>8&nbsp;&nbsp;Conclusion</h2>
       <p>
-        The question in the introduction has an affirmative answer within this model. Beings that emerge from cells, and that follow one local rule about whom to follow, form kin groups, then hierarchies that rule other lineages, and then groups that regroup under a new leader when the old one dies, at a predictable pace and in most worlds of a tuned region of parameter space. The order they build is partial and alive: syntropy rises and then fluctuates as groups form, take over others, break and regroup. The simulation runs in a browser, and every number and figure in this paper can be regenerated from the repository.
+        The question in the introduction has a qualified yes within this model. Beings that emerge from cells, and that follow one local rule about whom to follow, form kin groups, then hierarchies that rule other lineages, and then groups that regroup under a new leader when the old one dies, at a predictable pace and in most worlds of a tuned region of parameter space. The order they build is partial and alive: syntropy rises and then fluctuates as groups form, take over others, break and regroup. It also rests on a fear the organisms are given. When they inherit that fear, selection wears it away and the groups dissolve. What would make such a fear worth keeping is the question the model leaves open. The simulation runs in a browser, and every result and figure in this paper can be regenerated from the repository.
       </p>
 
 
@@ -401,12 +428,16 @@
           <li>Gavrilets, S., Anderson, D. G., &amp; Turchin, P. (2010). Cycling in the complexity of early societies. <i>Cliodynamics</i>, 1(1), 58&ndash;80.</li>
           <li>Graicunas, V. A. (1937). Relationship in organization. In L. Gulick &amp; L. Urwick (Eds.), <i>Papers on the Science of Administration</i> (pp. 181&ndash;187). Institute of Public Administration.</li>
           <li>Hamilton, W. D. (1964). The genetical evolution of social behaviour. I. <i>Journal of Theoretical Biology</i>, 7(1), 1&ndash;16.</li>
+          <li>Hamilton, M. J., Milne, B. T., Walker, R. S., Burger, O., &amp; Brown, J. H. (2007). The complex structure of hunter&ndash;gatherer social networks. <i>Proceedings of the Royal Society B</i>, 274(1622), 2195&ndash;2202.</li>
           <li>Hemelrijk, C. K. (1999). An individual-orientated model of the emergence of despotic and egalitarian societies. <i>Proceedings of the Royal Society B</i>, 266(1417), 361&ndash;369.</li>
           <li>Herz, J. H. (1950). Idealist internationalism and the security dilemma. <i>World Politics</i>, 2(2), 157&ndash;180.</li>
           <li>Hobbes, T. (1651). <i>Leviathan</i>. Andrew Crooke.</li>
           <li>Hogeweg, P., &amp; Hesper, B. (1983). The ontogeny of the interaction structure in bumble bee colonies: a MIRROR model. <i>Behavioral Ecology and Sociobiology</i>, 12(4), 271&ndash;283.</li>
+          <li>Jansen, M. J. W. (1999). Analysis of variance designs for model output. <i>Computer Physics Communications</i>, 117(1&ndash;2), 35&ndash;43.</li>
           <li>Jervis, R. (1978). Cooperation under the security dilemma. <i>World Politics</i>, 30(2), 167&ndash;214.</li>
+          <li>Kaplan, E. L., &amp; Meier, P. (1958). Nonparametric estimation from incomplete observations. <i>Journal of the American Statistical Association</i>, 53(282), 457&ndash;481.</li>
           <li>Kelly, J. L. (1956). A new interpretation of information rate. <i>Bell System Technical Journal</i>, 35(4), 917&ndash;926.</li>
+          <li>Kendall-Taylor, A., &amp; Frantz, E. (2016). When dictators die. <i>Journal of Democracy</i>, 27(4), 159&ndash;171.</li>
           <li>Kleiber, M. (1932). Body size and metabolism. <i>Hilgardia</i>, 6(11), 315&ndash;353.</li>
           <li>Koestler, A. (1967). <i>The Ghost in the Machine</i>. Hutchinson.</li>
           <li>Lanchester, F. W. (1916). <i>Aircraft in Warfare: The Dawn of the Fourth Arm</i>. Constable.</li>
@@ -417,6 +448,7 @@
           <li>Mordvintsev, A., Randazzo, E., Niklasson, E., &amp; Levin, M. (2020). Growing neural cellular automata. <i>Distill</i>, 5(2), e23.</li>
           <li>Nagy, M., &Aacute;kos, Z., Biro, D., &amp; Vicsek, T. (2010). Hierarchical group dynamics in pigeon flocks. <i>Nature</i>, 464(7290), 890&ndash;893.</li>
           <li>Prigogine, I., &amp; Nicolis, G. (1977). <i>Self-Organization in Nonequilibrium Systems</i>. Wiley.</li>
+          <li>Saltelli, A., Annoni, P., Azzini, I., Campolongo, F., Ratto, M., &amp; Tarantola, S. (2010). Variance based sensitivity analysis of model output: design and estimator for the total sensitivity index. <i>Computer Physics Communications</i>, 181(2), 259&ndash;270.</li>
           <li>Schjelderup-Ebbe, T. (1922). Beitr&auml;ge zur Sozialpsychologie des Haushuhns. <i>Zeitschrift f&uuml;r Psychologie</i>, 88, 225&ndash;252.</li>
           <li>Schr&ouml;dinger, E. (1944). <i>What Is Life?</i> Cambridge University Press.</li>
           <li>Service, E. R. (1962). <i>Primitive Social Organization: An Evolutionary Perspective</i>. Random House.</li>
@@ -429,6 +461,7 @@
           <li>Williamson, O. E. (1967). Hierarchical control and optimum firm size. <i>Journal of Political Economy</i>, 75(2), 123&ndash;138.</li>
           <li>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <i>Journal of the American Statistical Association</i>, 22(158), 209&ndash;212.</li>
           <li>Wolfram, S. (1984). Universality and complexity in cellular automata. <i>Physica D</i>, 10(1&ndash;2), 1&ndash;35.</li>
+          <li>Zhou, W.-X., Sornette, D., Hill, R. A., &amp; Dunbar, R. I. M. (2005). Discrete hierarchical organization of social group sizes. <i>Proceedings of the Royal Society B</i>, 272(1561), 439&ndash;444.</li>
         </ol>
       </section>
 
@@ -440,8 +473,7 @@
         <tbody>
           <tr><td>\(G,\ K\)</td><td>Lattice side in cells, number of lineages</td><td class="num">{{params.cells.size|int}}, {{params.cells.lineages|int}}</td></tr>
           <tr><td>\(S,\ B\)</td><td>Survival and birth counts of 26 neighbours</td><td class="num">{{params.cells.sMin|int}} to {{params.cells.sMax|int}}, {{params.cells.bMin|int}} or {{params.cells.bMax|int}}</td></tr>
-          <tr><td>\(h\)</td><td>Generations a form must hold</td><td class="num">{{params.cells.holdGens|int}}</td></tr>
-          <tr><td></td><td>Ticks per lattice generation</td><td class="num">{{params.ticksPerGen|int}}</td></tr>
+          <tr><td>\(h\)</td><td>Generations a form must hold, ticks per generation</td><td class="num">{{params.cells.holdGens|int}}, {{params.ticksPerGen|int}}</td></tr>
           <tr><td>\(m_{\min},\ m_\text{split}\)</td><td>Smallest viable body, mass at fission*</td><td class="num">{{params.society.minMass|int}}, {{params.society.splitMass|int}}</td></tr>
           <tr><td>\(\eta,\ \mu\)</td><td>Intake and basal cost coefficients*</td><td class="num">{{params.society.harvestRate|f4}}, {{params.society.metabolism|f4}}</td></tr>
           <tr><td>\(F_{1/2}\)</td><td>Food level for half-maximal intake</td><td class="num">{{params.society.harvestHalf|f2}}</td></tr>
@@ -457,13 +489,33 @@
           <tr><td>\(\beta,\ t_c,\ T\)</td><td>Loyalty bonus, choice interval, softmax temperature*</td><td class="num">{{params.society.loyalty|f3}}, {{params.society.choiceEvery|int}}, {{params.society.temperature|f3}}</td></tr>
         </tbody>
       </table>
-      <p>
-        The search set the attention cost \(c_a\) to zero, so in the tuned model the depth of command is set by control loss and distance alone. We keep the term in \eqref{ujoin} because it is part of the rule family and is non-zero elsewhere in the searched space.
-      </p>
 
-      <h2>Appendix B&nbsp;&nbsp;Reproducing this paper</h2>
+      <h2>Appendix B&nbsp;&nbsp;Environments</h2>
       <p>
-        The repository holds the simulation (<span class="mono">src/sim</span>), the browser front end and every script behind the results. <span class="mono">npm run world -- --seed cedar</span> prints one world's chronicle, and <span class="mono">npm run sweep</span> repeats the parameter search. <span class="mono">npm run experiments</span> regenerates E1 to E4 in about fifteen minutes on 16 threads, <span class="mono">npm run figures</span> draws the figures and writes the summary numbers, and <span class="mono">npm run paper</span> rebuilds this document from them.
+        The browser offers food maps, waters and climates beside the world measured in this paper. The allegiance rule never reads food or climate, and water enters it only as the reach of sight. Table 4 measures each one the same way. Across the ten, the share of organisms in groups of 15 or more follows the number of others an organism can see, with a rank correlation of {{environment.crowding|f2}}. Murky water, where that number is {{environment.murky.inView|f1}}, produced no government in {{environment.seeds|int}} worlds.
+      </p>
+      <table class="long">
+        <caption><b>Table 4.</b> The ten environments, {{environment.seeds|int}} worlds each over {{environment.years|int}} years: worlds that reached government, then medians over the second half of the runs. &ldquo;Outlive&rdquo; is the share of groups of 20 or more that regrouped after their leader died, over the whole runs. One climate cycle takes {{environment.cycle|int}} years.</caption>
+        <thead><tr><th>Environment</th><th class="num">Gov.</th><th class="num">Organisms</th><th class="num">In view</th><th class="num">In groups</th><th class="num">Ranks</th><th class="num">Outlive</th></tr></thead>
+        <tbody>
+          <tr><td>The model: six zones, usual water, steady</td><td class="num">{{environment.usual.govShare|pct}}</td><td class="num">{{environment.usual.organisms|int}}</td><td class="num">{{environment.usual.inView|f1}}</td><td class="num">{{environment.usual.inGroups|pct}}</td><td class="num">{{environment.usual.ranks|f1}}</td><td class="num">{{environment.usual.regroup|pct}}</td></tr>
+          <tr><td>Food spread evenly</td><td class="num">{{environment.plain.govShare|pct}}</td><td class="num">{{environment.plain.organisms|int}}</td><td class="num">{{environment.plain.inView|f1}}</td><td class="num">{{environment.plain.inGroups|pct}}</td><td class="num">{{environment.plain.ranks|f1}}</td><td class="num">{{environment.plain.regroup|pct}}</td></tr>
+          <tr><td>Food on six islands</td><td class="num">{{environment.islands.govShare|pct}}</td><td class="num">{{environment.islands.organisms|int}}</td><td class="num">{{environment.islands.inView|f1}}</td><td class="num">{{environment.islands.inGroups|pct}}</td><td class="num">{{environment.islands.ranks|f1}}</td><td class="num">{{environment.islands.regroup|pct}}</td></tr>
+          <tr><td>A rich half and a poor half</td><td class="num">{{environment.foodHalves.govShare|pct}}</td><td class="num">{{environment.foodHalves.organisms|int}}</td><td class="num">{{environment.foodHalves.inView|f1}}</td><td class="num">{{environment.foodHalves.inGroups|pct}}</td><td class="num">{{environment.foodHalves.ranks|f1}}</td><td class="num">{{environment.foodHalves.regroup|pct}}</td></tr>
+          <tr><td>Clear water</td><td class="num">{{environment.clear.govShare|pct}}</td><td class="num">{{environment.clear.organisms|int}}</td><td class="num">{{environment.clear.inView|f1}}</td><td class="num">{{environment.clear.inGroups|pct}}</td><td class="num">{{environment.clear.ranks|f1}}</td><td class="num">{{environment.clear.regroup|pct}}</td></tr>
+          <tr><td>Murky water</td><td class="num">{{environment.murky.govShare|pct}}</td><td class="num">{{environment.murky.organisms|int}}</td><td class="num">{{environment.murky.inView|f1}}</td><td class="num">{{environment.murky.inGroups|pct}}</td><td class="num">{{environment.murky.ranks|f1}}</td><td class="num">{{environment.murky.regroup|pct}}</td></tr>
+          <tr><td>Half murky, half clear</td><td class="num">{{environment.waterHalves.govShare|pct}}</td><td class="num">{{environment.waterHalves.organisms|int}}</td><td class="num">{{environment.waterHalves.inView|f1}}</td><td class="num">{{environment.waterHalves.inGroups|pct}}</td><td class="num">{{environment.waterHalves.ranks|f1}}</td><td class="num">{{environment.waterHalves.regroup|pct}}</td></tr>
+          <tr><td>&emsp;its murky half</td><td class="num"></td><td class="num">{{environment.murkySide.organisms|int}}</td><td class="num">{{environment.murkySide.inView|f1}}</td><td class="num">{{environment.murkySide.inGroups|pct}}</td><td class="num">{{environment.murkySide.ranks|f1}}</td><td class="num">{{environment.murkySide.regroup|pct}}</td></tr>
+          <tr><td>&emsp;its clear half</td><td class="num"></td><td class="num">{{environment.clearSide.organisms|int}}</td><td class="num">{{environment.clearSide.inView|f1}}</td><td class="num">{{environment.clearSide.inGroups|pct}}</td><td class="num">{{environment.clearSide.ranks|f1}}</td><td class="num">{{environment.clearSide.regroup|pct}}</td></tr>
+          <tr><td>Murky pockets</td><td class="num">{{environment.pockets.govShare|pct}}</td><td class="num">{{environment.pockets.organisms|int}}</td><td class="num">{{environment.pockets.inView|f1}}</td><td class="num">{{environment.pockets.inGroups|pct}}</td><td class="num">{{environment.pockets.ranks|f1}}</td><td class="num">{{environment.pockets.regroup|pct}}</td></tr>
+          <tr><td>Mild climate cycle</td><td class="num">{{environment.mild.govShare|pct}}</td><td class="num">{{environment.mild.organisms|int}}</td><td class="num">{{environment.mild.inView|f1}}</td><td class="num">{{environment.mild.inGroups|pct}}</td><td class="num">{{environment.mild.ranks|f1}}</td><td class="num">{{environment.mild.regroup|pct}}</td></tr>
+          <tr><td>Strong climate cycle</td><td class="num">{{environment.strong.govShare|pct}}</td><td class="num">{{environment.strong.organisms|int}}</td><td class="num">{{environment.strong.inView|f1}}</td><td class="num">{{environment.strong.inGroups|pct}}</td><td class="num">{{environment.strong.ranks|f1}}</td><td class="num">{{environment.strong.regroup|pct}}</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Appendix C&nbsp;&nbsp;Reproducing this paper</h2>
+      <p>
+        <span class="mono">npm run world -- --seed cedar</span> prints one world's chronicle, and <span class="mono">npm run sweep</span> searches the same box under the final movement rule. E1 to E4 come from <span class="mono">npm run experiments</span>, and E5 to E10 from <span class="mono">signal</span>, <span class="mono">fear</span>, <span class="mono">scale</span>, <span class="mono">sobol</span>, <span class="mono">inherit</span> and <span class="mono">environment</span>, in that order. <span class="mono">npm run figures</span> then draws the figures and writes the numbers this text quotes, and <span class="mono">npm run paper</span> rebuilds it. In December 2026 a fresh clone of the repository reproduced every number quoted here from E1 to E4.
       </p>
 
     </main>

@@ -7,6 +7,7 @@ import type { ExpResult } from './exp-worker.ts';
 import { DEFAULT_SOCIETY } from '../src/sim/society.ts';
 import { DEFAULT_CELLS, PERIOD_MAX, repeatLimit } from '../src/sim/cells.ts';
 import { DEFAULT_WORLD } from '../src/sim/world.ts';
+import { makeRng } from '../src/sim/rng.ts';
 
 mkdirSync('paper/figures', { recursive: true });
 const read = <T>(f: string): T | null => (existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as T) : null);
@@ -15,6 +16,15 @@ const summary: Record<string, unknown> = {
   params: { society: DEFAULT_SOCIETY, cells: { ...DEFAULT_CELLS, sMin: DEFAULT_CELLS.survive[0], sMax: DEFAULT_CELLS.survive[DEFAULT_CELLS.survive.length - 1], bMin: DEFAULT_CELLS.birth[0], bMax: DEFAULT_CELLS.birth[DEFAULT_CELLS.birth.length - 1], periodMax: PERIOD_MAX, stillGens: repeatLimit(DEFAULT_CELLS, 1) }, ticksPerGen: DEFAULT_WORLD.ticksPerGen },
 };
 const YEAR = 100;
+
+/** 95% bootstrap interval for the median of xs, resampling the values themselves. */
+function bootMedian(xs: number[], seed: string, n = 2000): [number, number] {
+  if (!xs.length) return [NaN, NaN];
+  const rng = makeRng(seed);
+  const meds: number[] = [];
+  for (let b = 0; b < n; b++) meds.push(quantile(xs.map(() => xs[rng.int(xs.length)]), 0.5));
+  return [quantile(meds, 0.025), quantile(meds, 0.975)];
+}
 
 /** Wilson score interval for a proportion. */
 function wilson(k: number, n: number, z = 1.96): [number, number] {
@@ -44,7 +54,7 @@ if (base) {
   for (const k of [1, 2, 3, 4]) {
     const times = base.map((r) => r.levels[k]).filter((t) => t >= 0).map((t) => t / YEAR);
     const ci = wilson(times.length, N);
-    lv[names[k]] = { reached: times.length, of: N, share: times.length / N, ci95: ci, medianYear: quantile(times, 0.5), q25: quantile(times, 0.25), q75: quantile(times, 0.75) };
+    lv[names[k]] = { reached: times.length, of: N, share: times.length / N, ci95: ci, medianYear: quantile(times, 0.5), medianCi: bootMedian(times, `levels-${k}`), q25: quantile(times, 0.25), q75: quantile(times, 0.75) };
   }
   summary.baselineLevels = lv;
 
@@ -130,7 +140,7 @@ if (base) {
     ],
     legend: 'bottom-right',
   }));
-  // Survival rate in bins, with Wilson intervals: by heir share and by spatial spread.
+  // Survival rate in bins of spatial spread, with Wilson intervals.
   const binned = (key: 'heirShare' | 'spread', edges: number[], label: string, color: string, fmtX: (v: number) => string) => {
     const pts = edges.slice(0, -1).map((lo, i) => {
       const hi = edges[i + 1];
@@ -147,7 +157,6 @@ if (base) {
       series: [{ type: 'line', points: pts.map((p) => [p.x, p.rate] as [number, number]), color, width: 2.2 }, { type: 'scatter', points: pts.map((p) => [p.x, p.rate] as [number, number]), color, r: 3.5, opacity: 1 }],
     });
   };
-  save('succession-heir', binned('heirShare', [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "Largest branch's share at the leader's death", PALETTE.gold, (v) => `${Math.round(v * 100)}%`));
   save('succession-spread', binned('spread', [0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4], 'Mean distance from the group centre (perception radii)', PALETTE.violet, (v) => v.toFixed(1)));
   // Survival rate in bins of heir share and of spread.
   const bin = (key: 'heirShare' | 'spread', edges: number[]) => edges.slice(0, -1).map((lo, i) => {
@@ -158,10 +167,15 @@ if (base) {
   });
   const big = succ.filter((s) => s.members >= 30);
   summary.thresholds = [0.5, 0.6, 0.7, 0.8, 0.9].map((th) => ({ keep: th, share: big.filter((s) => s.keep >= th).length / Math.max(1, big.length), n: big.length }));
+  const byHeirShare = bin('heirShare', [0, 0.2, 0.35, 0.5, 0.7, 1.01]);
+  const heirRates = byHeirShare.filter((b) => b.n >= 10).map((b) => b.rate);
   summary.succession = {
     n: succ.length,
     survived: succ.filter((s) => s.survived).length,
-    byHeirShare: bin('heirShare', [0, 0.2, 0.35, 0.5, 0.7, 1.01]),
+    byHeirShare,
+    bigPassed: big.filter((s) => s.survived).length / Math.max(1, big.length),
+    heirLo: Math.min(...heirRates),
+    heirHi: Math.max(...heirRates),
     bySpread: bin('spread', [0, 0.5, 0.8, 1.2, 2, 99]),
   };
 
@@ -286,6 +300,126 @@ if (rules) {
     legend: 'top-right',
   }));
   summary.rules = { chosen: chosen[0], bays: bays[0], n: rules.length, betterThanChosen: rules.filter((r) => r.holding > (chosen[0]?.holding ?? 0) && r.fill < 0.2).length };
+}
+
+// ------------------------------------------------------------------ sensitivity
+type SobolParam = { name: string; S: number; S95: [number, number]; T: number; T95: [number, number] };
+const sob = read<{ n: number; worlds: number; ticks: number; outputs: Record<string, { mean: number; params: SobolParam[] }> }>('paper/data/sobol.json');
+if (sob) {
+  const gov = sob.outputs.government.params;
+  const syn = sob.outputs.syntropy.params;
+  const pop = sob.outputs.population.params;
+  const entry = (ps: SobolParam[]) => Object.fromEntries(ps.map((p) => [p.name, { S: p.S, T: p.T, Tlo: p.T95[0], Thi: p.T95[1] }]));
+  summary.sobol = {
+    n: sob.n, base: 2 * sob.n, worlds: sob.worlds, years: sob.ticks / YEAR,
+    govShare: sob.outputs.government.mean,
+    gov: entry(gov), syn: entry(syn), pop: entry(pop),
+  };
+}
+
+// ------------------------------------------------------------------ early warning of a failed succession
+type Auc = { feature: string; sign: number; auc: number; ci95: [number, number] };
+type LagRow = { lag: number; test: { n: number; failed: number }; train: { n: number; failed: number }; features: Auc[]; combined: { auc: number; ci95: [number, number] } };
+type Life = { name: string; groups: number; ended: number; medianYears: number; ci95: [number, number]; outlivedLeader: number; curve: [number, number][] };
+const sig = read<{ lags: number[]; train: number; test: number; byLag: LagRow[]; trees: Record<string, number>; rate: { n: number; survived: number }; lifetimes?: Life[] }>('paper/data/signal.json');
+if (sig) {
+  const SHOW: [string, string, string][] = [
+    ['ranks', 'Ranks', PALETTE.red],
+    ['spread', 'Spread', PALETTE.blue],
+    ['size', 'Members', PALETTE.gold],
+    ['loyaltyMargin', 'Margin of choice', PALETTE.green],
+  ];
+  const years = (l: number) => l / YEAR;
+  const of = (row: LagRow, f: string) => row.features.find((x) => x.feature === f)!;
+  save('signal', chart({
+    width: 420,
+    height: 300,
+    x: { min: 0, max: years(Math.max(...sig.lags)), label: 'Years before the leader died' },
+    y: { min: 0.4, max: 0.75, label: 'AUC on held-out worlds' },
+    series: SHOW.map(([f, label, color]) => ({ type: 'line' as const, points: sig.byLag.map((r) => [years(r.lag), of(r, f).auc] as [number, number]), color, label, width: 1.8 })),
+    bands: [{ points: sig.byLag.map((r) => [years(r.lag), of(r, 'ranks').ci95[0], of(r, 'ranks').ci95[1]] as [number, number, number]), color: PALETTE.red, opacity: 0.12 }],
+    hlines: [{ y: 0.5, color: PALETTE.muted, dash: '4 3', label: 'chance' }],
+    legend: 'top-right',
+  }));
+  const byLag: Record<string, unknown> = {};
+  for (const r of sig.byLag) {
+    const best = [...r.features].sort((a, b) => b.auc - a.auc)[0];
+    byLag[`L${r.lag}`] = {
+      n: r.test.n, failed: r.test.failed, years: years(r.lag),
+      best: { name: best.feature, auc: best.auc, lo: best.ci95[0], hi: best.ci95[1] },
+      combined: { auc: r.combined.auc, lo: r.combined.ci95[0], hi: r.combined.ci95[1] },
+      ...Object.fromEntries(r.features.map((f) => [f.feature, { auc: f.auc, lo: f.ci95[0], hi: f.ci95[1] }])),
+    };
+  }
+  summary.signal = {
+    trainWorlds: sig.train, testWorlds: sig.test, allWorlds: sig.train + sig.test, lags: sig.lags.length,
+    successions: sig.rate.n, survived: sig.rate.survived, share: sig.rate.survived / sig.rate.n,
+    maxAuc: Math.max(...sig.byLag.flatMap((r) => r.features.map((f) => f.auc))),
+    ...byLag,
+  };
+  summary.trees = sig.trees;
+  if (sig.lifetimes) {
+    summary.lifetimes = Object.fromEntries(sig.lifetimes.map((l, k) => [`c${k}`, { groups: l.groups, ended: l.ended, median: l.medianYears, lo: l.ci95[0], hi: l.ci95[1], outlived: l.outlivedLeader }]));
+  }
+}
+
+// ------------------------------------------------------------------ fear without danger
+type FearRow = { omega: number; worlds: number; tribes: number; hierarchy: number; government: number; joinsMedian: number; joinsTotal: number; fightsMedian: number; shareAlone: number; lostAlonePerYear: number; lostGroupedPerYear: number; killedAlonePerYear: number; killedGroupedPerYear: number; perceivedAlone: number; perceivedGrouped: number };
+const fear = read<{ seeds: number; ticks: number; byOmega: FearRow[] }>('paper/data/fear.json');
+if (fear) {
+  const key = (w: number) => `w${String(w).replace('.', '_')}`;
+  const tuned = fear.byOmega.find((r) => r.omega === 1)!;
+  summary.fear = {
+    seeds: fear.seeds,
+    years: fear.ticks / YEAR,
+    ...Object.fromEntries(fear.byOmega.map((r) => [key(r.omega), r])),
+    safer: tuned.lostAlonePerYear / tuned.lostGroupedPerYear,
+    yearsPerLossAlone: 1 / tuned.lostAlonePerYear,
+  };
+}
+
+// ------------------------------------------------------------------ world size
+type ScaleRow = { size: number; worlds: number; tribes: number; hierarchy: number; government: number; governmentYear: number; population: number; groups: number; largest: number; organized: number; syntropy: number; inGroups: number; inView: number; successions: number; survived: number };
+const scale = read<{ seeds: number; ticks: number; rows: ScaleRow[] }>('paper/data/scale.json');
+if (scale) summary.scale = { seeds: scale.seeds, years: scale.ticks / YEAR, ...Object.fromEntries(scale.rows.map((r) => [`s${r.size}`, { ...r, regroup: r.survived / Math.max(1, r.successions) }])) };
+
+// ------------------------------------------------------------------ inherited fear
+type InheritRow = { key: string; name: string; start: number; years: number; worlds: number; government: number; fell: number; end: number; idleFactor: number; halfYear: number | null; dissolvedYear: number | null; birthRatio: number; foodRatio: number; curve: { year: number; fear: number; idle: number; inGroups: number }[] };
+const inh = read<{ seeds: number; drift: number; rows: InheritRow[] }>('paper/data/inherit.json');
+if (inh) {
+  const starts = inh.rows.filter((r) => ['low', 'usual', 'high'].includes(r.key));
+  const usual = starts.find((r) => r.key === 'usual')!;
+  const colors: Record<string, string> = { low: PALETTE.gold, usual: PALETTE.blue, high: PALETTE.red };
+  const x = { min: 0, max: usual.years, label: 'Year' };
+  const line = (r: InheritRow, f: (p: InheritRow['curve'][number]) => number, first: number, label: string) => ({ type: 'line' as const, points: [[0, first], ...r.curve.map((p) => [p.year, f(p)])] as [number, number][], color: colors[r.key], label, width: 2 });
+  save('inherit-fear', chart({
+    width: 420,
+    height: 300,
+    x,
+    y: { min: 0.03, max: 20, label: 'Mean fear', log: true, ticks: [0.03, 0.1, 0.3, 1, 3, 10] },
+    series: [
+      ...starts.map((r) => line(r, (p) => p.fear, r.start, `Fear from ${r.start}`)),
+      { type: 'line', points: [[0, 1], ...usual.curve.map((p) => [p.year, p.idle])] as [number, number][], color: PALETTE.gray, dash: '5 4', label: 'Idle trait', width: 1.8 },
+    ],
+    legend: 'top-right',
+  }));
+  save('inherit-groups', chart({
+    width: 420,
+    height: 300,
+    x,
+    y: { min: 0, max: 1, label: 'Share in groups of 15 or more', format: (v) => `${Math.round(v * 100)}%` },
+    series: starts.map((r) => line(r, (p) => p.inGroups, 0, `Fear from ${r.start}`)),
+    legend: 'top-right',
+  }));
+  summary.inherit = { drift: inh.drift, worlds: inh.rows.reduce((a, r) => a + r.worlds, 0), fell: inh.rows.reduce((a, r) => a + r.fell, 0), idleLo: Math.min(...starts.map((r) => r.idleFactor)), idleHi: Math.max(...starts.map((r) => r.idleFactor)), ...Object.fromEntries(inh.rows.map(({ curve: _, ...r }) => [r.key, r])) };
+}
+
+// ------------------------------------------------------------------ environments
+type EnvRow = { key: string; worlds: number; government: number | null; organisms: number; inView: number; inGroups: number; ranks: number; regroup: number };
+const envs = read<{ seeds: number; ticks: number; crowding: number; rows: EnvRow[] }>('paper/data/environment.json');
+if (envs) {
+  const key = (k: string) => ({ 'waterHalves-murky': 'murkySide', 'waterHalves-clear': 'clearSide' })[k] ?? k;
+  summary.environment = { seeds: envs.seeds, years: envs.ticks / YEAR, cycle: envs.ticks / 2 / YEAR, crowding: envs.crowding, ...Object.fromEntries(envs.rows.map((r) => [key(r.key), { ...r, govShare: r.government === null ? null : r.government / r.worlds }])) };
 }
 
 writeFileSync('paper/data/summary.json', JSON.stringify(summary, null, 2));

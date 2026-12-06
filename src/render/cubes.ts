@@ -137,13 +137,20 @@ export class CubeLayer {
     }
   }
 
-  /** Publish the first `n` instances and flag the given attributes for upload. */
+  /** Publish the first `n` instances and upload that much of the given attributes. */
   commit(n: number, what: { offsets?: boolean; colors?: boolean; scales?: boolean } = { offsets: true, colors: true, scales: true }): void {
     this.count = n;
     this.geometry.instanceCount = n;
-    if (what.offsets) this.geometry.getAttribute('iOffset').needsUpdate = true;
-    if (what.colors) this.geometry.getAttribute('iColor').needsUpdate = true;
-    if (what.scales) this.geometry.getAttribute('iScale').needsUpdate = true;
+    if (!n) return;
+    const upload = (name: string) => {
+      const a = this.geometry.getAttribute(name) as THREE.InstancedBufferAttribute;
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, n * a.itemSize);
+      a.needsUpdate = true;
+    };
+    if (what.offsets) upload('iOffset');
+    if (what.colors) upload('iColor');
+    if (what.scales) upload('iScale');
   }
 
   setFog(near: number, far: number): void {

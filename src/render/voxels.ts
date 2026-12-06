@@ -13,6 +13,8 @@ const STEADY = 0;
 const BORN = 1;
 const DIED = 2;
 const BASE = 0.84;
+/** Share of the lattice's cells that can be drawn at once. */
+const FILL = 0.22;
 
 export class Voxels {
   readonly layer: CubeLayer;
@@ -23,7 +25,7 @@ export class Voxels {
 
   constructor(world: CellsWorld, theme: Theme) {
     this.G = world.G;
-    this.layer = new CubeLayer(24000, 2 / this.G);
+    this.layer = new CubeLayer(Math.ceil(FILL * this.G ** 3), 2 / this.G);
     this.kinds = new Uint8Array(this.layer.capacity);
     this.lineage = new Uint8Array(this.layer.capacity);
     this.fills = theme.fills.map(hexToRgb);

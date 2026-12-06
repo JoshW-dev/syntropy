@@ -16,10 +16,20 @@
     "url": "node scripts/url.ts",
     "experiments": "node scripts/experiments.ts",
     "fingerprint": "node scripts/fingerprint.ts",
+    "sobol": "node scripts/sobol.ts",
+    "signal": "node scripts/signal.ts",
+    "fear": "node scripts/fear.ts",
+    "inherit": "node scripts/inherit.ts",
+    "scale": "node scripts/scale.ts",
+    "environment": "node scripts/environment.ts",
     "figures": "node scripts/figures.ts",
     "paper": "node scripts/build-paper.ts",
     "paper:pdf": "node scripts/paper-pdf.ts",
-    "capture": "node scripts/capture.ts"
+    "capture": "node scripts/capture.ts",
+    "bench": "node scripts/bench.ts",
+    "digest": "node scripts/digest.ts",
+    "frames": "node scripts/frames.ts",
+    "first-visit": "node scripts/first-visit.ts"
   },
   "engines": {
     "node": ">=22.18"

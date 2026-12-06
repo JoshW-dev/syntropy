@@ -26,6 +26,7 @@ if (window.self !== window.top) {
     'no-control-loss': ['Set control loss to 0', 'Control loss is 0. Restore it'],
     'high-tribute': ['Raise tax to 90%', 'Tax is 90%. Restore it'],
     'kill-king': ['Remove the leader of the largest group'],
+    'inherited-fear': ['Let fear be inherited', 'Fear is inherited. Stop it'],
   };
   const send = (message: Record<string, unknown>) => window.parent.postMessage(message, location.origin);
   const buttons = new Map<string, HTMLButtonElement>();

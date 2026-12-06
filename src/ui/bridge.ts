@@ -38,6 +38,10 @@ const EXPERIMENTS: Experiment[] = [
     id: 'high-tribute', what: 'tax is 90%', set: { tribute: 0.9 }, kicker: 'Tax is 90%',
     body: 'A leader now takes nearly everything a follower gathers. For most followers, standing alone scores higher, so they leave at their next choice.',
   },
+  {
+    id: 'inherited-fear', what: 'fear is inherited', set: { fearDrift: 0.15 }, kicker: 'Fear is inherited',
+    body: 'Each offspring now fears a little more or a little less than its parent. Nothing else changed. In the paper fear fades from there, and the groups dissolve within a few hundred years. Set the speed to 8× to watch it, and open the Environment panel to read the average.',
+  },
 ];
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));

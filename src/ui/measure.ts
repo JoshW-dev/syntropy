@@ -2,7 +2,8 @@
 // the settings that move them. Most are averages over the world's last ten years, and regrouping
 // counts the whole run. A world with two kinds of water is measured once per water, side by side,
 // so the two societies in it can be compared. A world with a climate cycle also says how many groups
-// lasted from one food high to the next. It reads the simulation and changes nothing in it.
+// lasted from one food high to the next, and a world with inherited fear says what its organisms now
+// fear. It reads the simulation and changes nothing in it.
 
 import { TICKS_PER_YEAR, type App } from '../app.ts';
 import { REGROUP_MIN, census, fingerprint, foodHighs, lasting, waterRegions, type Census, type Fingerprint, type Region } from '../sim/score.ts';
@@ -40,6 +41,7 @@ export class Measure {
   private when = $<HTMLSpanElement>('fp-when');
   private table = $<HTMLTableElement>('fp-table');
   private cycle = $<HTMLParagraphElement>('fp-cycle');
+  private fear = $<HTMLParagraphElement>('fp-fear');
   private tiles: Tile[] = [];
   private whole: Part = { name: 'world', censuses: [] };
   private parts: Part[] = [];
@@ -106,6 +108,8 @@ export class Measure {
     const span = some && years > 0 ? `last ${years} year${years === 1 ? '' : 's'}` : '';
     if (this.when.textContent !== span) this.when.textContent = span;
     this.paintCycle();
+    this.fear.hidden = !(some && s.p.fearDrift > 0);
+    if (!this.fear.hidden) this.fear.textContent = `Fear is inherited here. The organisms alive now fear at ${s.meanFear().toFixed(2)} on average, against ${s.p.fear.toFixed(2)} if none had changed.`;
     if (parts.length === 2) {
       this.paintTable(parts);
       return;

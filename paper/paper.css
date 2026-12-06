@@ -399,7 +399,7 @@ code,
 
 @page {
   size: Letter;
-  margin: 0.65in 0.8in 0.75in;
+  margin: 0.6in 0.75in 0.7in;
 }
 
 @media print {
@@ -410,7 +410,7 @@ code,
 
   body {
     font-size: 10pt;
-    line-height: 1.28;
+    line-height: 1.24;
   }
 
   .topbar {
@@ -457,13 +457,13 @@ code,
   }
 
   h2 {
-    margin: 15pt 0 5pt;
+    margin: 10pt 0 3pt;
     font-size: 13pt;
     break-after: avoid;
   }
 
   h3 {
-    margin: 10pt 0 3pt;
+    margin: 7pt 0 2pt;
     font-size: 11pt;
     break-after: avoid;
   }
@@ -490,19 +490,31 @@ code,
   }
 
   .eq {
-    margin: 7pt 0 8pt;
+    margin: 5pt 0 6pt;
   }
 
   .figure {
-    margin: 9pt 0 10pt;
+    margin: 6pt 0 7pt;
   }
 
   .figure img {
-    width: 60%;
+    width: 44%;
   }
 
   .figure.half img {
-    width: 52%;
+    width: 38%;
+  }
+
+  /* Two figures that sit one above the other on a screen sit side by side on paper. */
+  .figrow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16pt;
+    break-inside: avoid;
+  }
+
+  .figrow .figure img {
+    width: 100%;
   }
 
   .figure .pair img {
@@ -510,7 +522,7 @@ code,
   }
 
   .figure .pair {
-    width: 88%;
+    width: 67%;
     margin: 0 auto;
   }
 
@@ -534,7 +546,7 @@ code,
   }
 
   tbody td {
-    padding: 2pt 6pt;
+    padding: 1.5pt 6pt;
   }
 
   .callout {
@@ -550,19 +562,19 @@ code,
   }
 
   table.long tbody td {
-    padding-top: 1pt;
-    padding-bottom: 1pt;
+    padding-top: 0.5pt;
+    padding-bottom: 0.5pt;
   }
 
   .references ol {
     column-count: 2;
     column-gap: 18pt;
     font-size: 7.8pt;
-    line-height: 1.22;
+    line-height: 1.18;
   }
 
   .references li {
-    margin-bottom: 1.5pt;
+    margin-bottom: 1pt;
     break-inside: avoid;
   }
 

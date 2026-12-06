@@ -165,7 +165,7 @@ export class Bodies {
     this.centers = new Float32Array(M * 3);
     this.hang = new Float32Array(M);
     this.bornSeen = new Float64Array(M).fill(-1);
-    this.cubes = new CubeLayer(Math.min(M * MAXB, 48000), society.cell);
+    this.cubes = new CubeLayer(M * MAXB, society.cell);
 
     this.ringPos = new Float32Array(M * 3);
     this.ringSize = new Float32Array(M);
@@ -302,7 +302,7 @@ export class Bodies {
     const lerp = (i: number, a: number) => prev[3 * i + a] + (pos[3 * i + a] - prev[3 * i + a]) * alpha;
     for (let i = 0; i < M; i++) {
       if (!alive[i]) continue;
-      const target = HANG * Math.min(Math.max(depth[i], 0), HANG_RANKS);
+      const target = HANG * p.unit * Math.min(Math.max(depth[i], 0), HANG_RANKS);
       if (bornSeen[i] !== born[i]) {
         bornSeen[i] = born[i];
         hang[i] = target;
@@ -361,7 +361,7 @@ export class Bodies {
           this.ringPos[3 * nr] = cx;
           this.ringPos[3 * nr + 1] = cy;
           this.ringPos[3 * nr + 2] = cz;
-          this.ringSize[nr] = s.radius[i] * 3.2 * DRAW_SCALE + 0.03;
+          this.ringSize[nr] = s.radius[i] * 3.2 * DRAW_SCALE + 0.03 * p.unit;
           this.ringStrength[nr] = Math.min(1, 0.3 + (followers - p.realmMin) / 25) * (1 - 0.8 * dim);
           nr++;
         }
@@ -396,7 +396,7 @@ export class Bodies {
 
     this.ringMat.uniforms.uScale.value = pixelScale;
     this.ringMat.uniforms.uDpr.value = dpr;
-    this.foodMat.uniforms.uScale.value = pixelScale;
+    this.foodMat.uniforms.uScale.value = pixelScale * this.society.p.unit;
     this.foodMat.uniforms.uSize.value = 2.6 * dpr;
     // In a world with a climate cycle the dots swell when the water holds more food and shrink when
     // it holds less. With the cycle off the factor is exactly 1.

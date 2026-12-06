@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#444444">
+<line x1="64" x2="402" y1="248.0" y2="248.0" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="214.9" y2="214.9" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="181.7" y2="181.7" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="148.6" y2="148.6" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="115.4" y2="115.4" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="82.3" y2="82.3" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="49.1" y2="49.1" stroke="#E6E6E6" stroke-width="1"/>
+<line x1="64" x2="402" y1="16.0" y2="16.0" stroke="#E6E6E6" stroke-width="1"/>
+<polygon points="64.0,103.9 97.8,90.9 131.6,112.4 199.2,122.9 300.6,112.2 402.0,99.4 402.0,166.6 300.6,179.2 199.2,191.6 131.6,159.9 97.8,139.7 64.0,140.6" fill="#EB2D2D" fill-opacity="0.12" stroke="none"/>
+<line x1="64" x2="402" y1="181.7" y2="181.7" stroke="#8A8A8A" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="398" y="176.7" text-anchor="end" font-size="11" fill="#8A8A8A">chance</text>
+<path d="M64.0,122.9L97.8,114.9L131.6,136.3L199.2,157.5L300.6,146.0L402.0,131.9" fill="none" stroke="#EB2D2D" stroke-width="1.8" stroke-linejoin="round"  stroke-opacity="1"/>
+<path d="M64.0,120.7L97.8,134.5L131.6,129.0L199.2,176.2L300.6,158.2L402.0,143.6" fill="none" stroke="#1F6AEA" stroke-width="1.8" stroke-linejoin="round"  stroke-opacity="1"/>
+<path d="M64.0,123.5L97.8,125.3L131.6,139.4L199.2,142.0L300.6,155.8L402.0,137.4" fill="none" stroke="#CA9839" stroke-width="1.8" stroke-linejoin="round"  stroke-opacity="1"/>
+<path d="M64.0,152.7L97.8,173.1L131.6,179.5L199.2,172.3L300.6,202.0L402.0,150.6" fill="none" stroke="#2F9E44" stroke-width="1.8" stroke-linejoin="round"  stroke-opacity="1"/>
+<line x1="64" x2="402" y1="248" y2="248" stroke="#555555" stroke-width="1"/>
+<line x1="64" x2="64" y1="16" y2="248" stroke="#555555" stroke-width="1"/>
+<line x1="64.0" x2="64.0" y1="248" y2="252" stroke="#555555"/>
+<text x="64.0" y="265" text-anchor="middle">0</text>
+<line x1="131.6" x2="131.6" y1="248" y2="252" stroke="#555555"/>
+<text x="131.6" y="265" text-anchor="middle">2</text>
+<line x1="199.2" x2="199.2" y1="248" y2="252" stroke="#555555"/>
+<text x="199.2" y="265" text-anchor="middle">4</text>
+<line x1="266.8" x2="266.8" y1="248" y2="252" stroke="#555555"/>
+<text x="266.8" y="265" text-anchor="middle">6</text>
+<line x1="334.4" x2="334.4" y1="248" y2="252" stroke="#555555"/>
+<text x="334.4" y="265" text-anchor="middle">8</text>
+<line x1="402.0" x2="402.0" y1="248" y2="252" stroke="#555555"/>
+<text x="402.0" y="265" text-anchor="middle">10</text>
+<line x1="60" x2="64" y1="248.0" y2="248.0" stroke="#555555"/>
+<text x="56" y="252.0" text-anchor="end">0.4</text>
+<line x1="60" x2="64" y1="214.9" y2="214.9" stroke="#555555"/>
+<text x="56" y="218.9" text-anchor="end">0.45</text>
+<line x1="60" x2="64" y1="181.7" y2="181.7" stroke="#555555"/>
+<text x="56" y="185.7" text-anchor="end">0.5</text>
+<line x1="60" x2="64" y1="148.6" y2="148.6" stroke="#555555"/>
+<text x="56" y="152.6" text-anchor="end">0.55</text>
+<line x1="60" x2="64" y1="115.4" y2="115.4" stroke="#555555"/>
+<text x="56" y="119.4" text-anchor="end">0.6</text>
+<line x1="60" x2="64" y1="82.3" y2="82.3" stroke="#555555"/>
+<text x="56" y="86.3" text-anchor="end">0.65</text>
+<line x1="60" x2="64" y1="49.1" y2="49.1" stroke="#555555"/>
+<text x="56" y="53.1" text-anchor="end">0.7</text>
+<line x1="60" x2="64" y1="16.0" y2="16.0" stroke="#555555"/>
+<text x="56" y="20.0" text-anchor="end">0.75</text>
+<text x="233" y="288" text-anchor="middle" fill="#444444">Years before the leader died</text>
+<text transform="translate(16 132) rotate(-90)" text-anchor="middle" fill="#444444">AUC on held-out worlds</text>
+<line x1="272.8" x2="290.8" y1="24" y2="24" stroke="#EB2D2D" stroke-width="2.2" />
+<text x="296.8" y="28" font-size="11.5">Ranks</text>
+<line x1="272.8" x2="290.8" y1="39" y2="39" stroke="#1F6AEA" stroke-width="2.2" />
+<text x="296.8" y="43" font-size="11.5">Spread</text>
+<line x1="272.8" x2="290.8" y1="54" y2="54" stroke="#CA9839" stroke-width="2.2" />
+<text x="296.8" y="58" font-size="11.5">Members</text>
+<line x1="272.8" x2="290.8" y1="69" y2="69" stroke="#2F9E44" stroke-width="2.2" />
+<text x="296.8" y="73" font-size="11.5">Margin of choice</text>
+</svg>

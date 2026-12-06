@@ -1,10 +1,11 @@
 // Retake the images that show the world with its labels: the paper's Figure 1, the README hero and
 // the share image. All three are seed cedar at tick 4500 (year 45), with captions and the guided
 // camera off and the paper pane folded, so a retake after a wording or layout change matches.
-//   node scripts/capture.ts        (the dev server must be running on port 5188)
-// Set CHROME_PATH to a Chrome or Chromium binary; without it the installed Google Chrome is used.
+//   node scripts/capture.ts
+// Uses the dev server on 5188 if one is running and starts one if not. The browser is CHROME_PATH,
+// else the newest Chromium Playwright has cached, else the installed Google Chrome.
 
-import { chromium } from 'playwright-core';
+import { devServer, launch } from './browser.ts';
 
 interface Shot {
   file: string;
@@ -24,7 +25,8 @@ const SHOTS: Shot[] = [
   { file: 'public/og.png', w: 1200, h: 630, dsf: 1, zoom: 0.95, type: 'png', hide: '.chronicle,.controls,.readout,.foot,.tip,.side,.divider,.realms' },
 ];
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+const server = await devServer();
+const browser = await launch();
 for (const s of SHOTS) {
   const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.dsf });
   const page = await ctx.newPage();
@@ -32,7 +34,7 @@ for (const s of SHOTS) {
     localStorage.setItem('syntropy.layout', 'sim');
     localStorage.setItem('syntropy.show', JSON.stringify({ chronicle: true, lines: true, rings: true, food: true, captions: false, camera: false, spin: false }));
   });
-  await page.goto('http://localhost:5188/#cedar');
+  await page.goto(`${server.origin}/#cedar`);
   await page.waitForFunction(() => !!(window as unknown as { __syntropy?: { world?: unknown } }).__syntropy?.world);
   const tick = await page.evaluate(async (o) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,3 +55,4 @@ for (const s of SHOTS) {
   await ctx.close();
 }
 await browser.close();
+await server.close();

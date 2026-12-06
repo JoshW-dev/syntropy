@@ -89,6 +89,11 @@ export interface SocietyParams {
   latticeSize: number;
   /** A body cell's size as a fraction of a lattice cell, once the organism has condensed. */
   bodyScale: number;
+  /**
+   * The unit of the few lengths written into the rules below (contact reach, body padding, kin
+   * spacing). 1 in the world the paper measured. scaleWorld in world.ts shrinks it with the rest.
+   */
+  unit: number;
   minMass: number;
   splitMass: number;
   metabolism: number;
@@ -148,6 +153,12 @@ export interface SocietyParams {
    */
   fear: number;
   /**
+   * Inherited fear. What an organism fears is `fear` times its temper, and every organism that comes
+   * off the lattice has a temper of 1. An offspring takes its parent's temper times e^(fearDrift * z),
+   * with z a standard normal. At 0, the model, every temper stays 1 and everyone fears alike.
+   */
+  fearDrift: number;
+  /**
    * Control loss per rank (Williamson 1967): protection reaching a follower decays with every link
    * between it and the ruler, so following someone at depth d costs controlLoss * (d + 1).
    */
@@ -194,6 +205,7 @@ export const DEFAULT_SOCIETY: SocietyParams = {
   regrow: 0.0115,
   latticeSize: 48,
   bodyScale: 0.62,
+  unit: 1,
   minMass: 3,
   splitMass: 12,
   metabolism: 0.000709,
@@ -234,6 +246,7 @@ export const DEFAULT_SOCIETY: SocietyParams = {
   distanceCost: 0.098,
   loyalty: 0.222,
   fear: 1,
+  fearDrift: 0,
   controlLoss: 0.0766,
   choiceEvery: 100,
   temperature: 0.0162,
@@ -412,6 +425,8 @@ export class Society {
   /** 1 = came off the lattice, 2 = born by fission. */
   origin: Uint8Array;
   tribe: Uint8Array;
+  /** Inherited multiplier on fear (see fearDrift). */
+  temper: Float32Array;
   uid: Int32Array;
   cooldown: Uint16Array;
   /** How many times each organism has changed whom it follows. */
@@ -450,6 +465,7 @@ export class Society {
   fightsAt: Uint32Array;
   /** Called after each fight with the winner's and the loser's slot. For measurements only. */
   onFight: ((winner: number, loser: number) => void) | null = null;
+  onBirth: ((parent: number, child: number) => void) | null = null;
 
   events: SimEvent[] = [];
   emitted = 0;
@@ -531,6 +547,7 @@ export class Society {
     this.born = new Int32Array(M);
     this.origin = new Uint8Array(M);
     this.tribe = new Uint8Array(M);
+    this.temper = new Float32Array(M);
     this.uid = new Int32Array(M);
     this.cooldown = new Uint16Array(M);
     this.switches = new Uint16Array(M);
@@ -713,6 +730,7 @@ export class Society {
       this.prev[3 * i + 1] = this.pos[3 * i + 1];
       this.prev[3 * i + 2] = this.pos[3 * i + 2];
       this.tribe[i] = lineage;
+      this.temper[i] = 1;
       this.energy[i] = m * this.p.growAt * this.rng.range(0.6, 0.9);
       this.age[i] = 0;
       this.origin[i] = 1;
@@ -768,7 +786,7 @@ export class Society {
   }
 
   private updateRadius(i: number): void {
-    this.radius[i] = 0.55 * this.cell * this.p.bodyScale * Math.cbrt(this.mass[i]) + 0.004;
+    this.radius[i] = 0.55 * this.cell * this.p.bodyScale * Math.cbrt(this.mass[i]) + 0.004 * this.p.unit;
   }
 
   // ---------------------------------------------------------------- tree ops
@@ -1104,61 +1122,65 @@ export class Society {
       let hx = 0, hy = 0, hz = 0;
       const c = cellOf[i];
       const gx = c % gN;
-      const gy = Math.floor(c / gN) % gN;
-      const gz = Math.floor(c / (gN * gN));
-      for (let zz = Math.max(0, gz - 1); zz <= Math.min(gN - 1, gz + 1); zz++) {
-        for (let yy = Math.max(0, gy - 1); yy <= Math.min(gN - 1, gy + 1); yy++) {
-          for (let xx = Math.max(0, gx - 1); xx <= Math.min(gN - 1, gx + 1); xx++) {
-            const cc = xx + gN * (yy + gN * zz);
-            for (let k = cellStart[cc]; k < cellStart[cc + 1]; k++) {
-              const j = cellItems[k];
-              if (j === i) continue;
-              const dx = pos[3 * j] - px;
-              const dy = pos[3 * j + 1] - py;
-              const dz = pos[3 * j + 2] - pz;
-              const d2 = dx * dx + dy * dy + dz * dz;
-              if (d2 > sense2) continue;
-              const d = Math.sqrt(d2) + 1e-6;
-              const reach = sepR + this.radius[i] + this.radius[j];
-              if (d < reach) {
-                const w = (1 - d / reach) / d;
-                sx -= dx * w;
-                sy -= dy * w;
-                sz -= dz * w;
+      const gyz = (c - gx) / gN;
+      const gy = gyz % gN;
+      const gz = (gyz - gy) / gN;
+      const x0 = gx > 0 ? gx - 1 : 0;
+      const xEnd = gx < gN - 1 ? gx + 2 : gN;
+      const y1 = gy < gN - 1 ? gy + 1 : gy;
+      const z1 = gz < gN - 1 ? gz + 1 : gz;
+      for (let zz = gz > 0 ? gz - 1 : 0; zz <= z1; zz++) {
+        for (let yy = gy > 0 ? gy - 1 : 0; yy <= y1; yy++) {
+          const row = gN * (yy + gN * zz);
+          const end = cellStart[row + xEnd];
+          for (let k = cellStart[row + x0]; k < end; k++) {
+            const j = cellItems[k];
+            if (j === i) continue;
+            const dx = pos[3 * j] - px;
+            const dy = pos[3 * j + 1] - py;
+            const dz = pos[3 * j + 2] - pz;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 > sense2) continue;
+            const d = Math.sqrt(d2) + 1e-6;
+            const reach = sepR + this.radius[i] + this.radius[j];
+            if (d < reach) {
+              const w = (1 - d / reach) / d;
+              sx -= dx * w;
+              sy -= dy * w;
+              sz -= dz * w;
+            }
+            if (tribe[j] === ti) {
+              kx += dx;
+              ky += dy;
+              kz += dz;
+              kn++;
+            }
+            if (Li >= 0 && lord[j] === Li) {
+              const spread = p.sibSpread * (sqrtSub[i] + sqrtSub[j]);
+              if (d < spread) {
+                const w = (1 - d / spread) / d;
+                hx -= dx * w;
+                hy -= dy * w;
+                hz -= dz * w;
               }
-              if (tribe[j] === ti) {
-                kx += dx;
-                ky += dy;
-                kz += dz;
-                kn++;
-              }
-              if (Li >= 0 && lord[j] === Li) {
-                const spread = p.sibSpread * (sqrtSub[i] + sqrtSub[j]);
-                if (d < spread) {
-                  const w = (1 - d / spread) / d;
-                  hx -= dx * w;
-                  hy -= dy * w;
-                  hz -= dz * w;
-                }
-              }
-              const rj = root[j];
-              if (rj === ri) continue;
-              const Pj = subMass[rj];
-              const fall = (1 - d / Ri) / d;
-              if (Pj > 1.5 * Pi) {
-                fx -= dx * fall;
-                fy -= dy * fall;
-                fz -= dz * fall;
-              } else if (Pi > 1.5 * Pj && hunger > 0.3) {
-                cx += dx * fall;
-                cy += dy * fall;
-                cz += dz * fall;
-              }
-              if (j > i && d < this.radius[i] + this.radius[j] + 0.008 && nContacts < maxContacts) {
-                this.contactA[nContacts] = i;
-                this.contactB[nContacts] = j;
-                nContacts++;
-              }
+            }
+            const rj = root[j];
+            if (rj === ri) continue;
+            const Pj = subMass[rj];
+            const fall = (1 - d / Ri) / d;
+            if (Pj > 1.5 * Pi) {
+              fx -= dx * fall;
+              fy -= dy * fall;
+              fz -= dz * fall;
+            } else if (Pi > 1.5 * Pj && hunger > 0.3) {
+              cx += dx * fall;
+              cy += dy * fall;
+              cz += dz * fall;
+            }
+            if (j > i && d < this.radius[i] + this.radius[j] + 0.008 * p.unit && nContacts < maxContacts) {
+              this.contactA[nContacts] = i;
+              this.contactB[nContacts] = j;
+              nContacts++;
             }
           }
         }
@@ -1207,7 +1229,7 @@ export class Society {
         az += ff[3] * gscale * fw + fz * p.wFlee + cz * p.wChase + wz * p.wWander;
         if (kn > 0) {
           const kl = Math.hypot(kx, ky, kz) / kn + 1e-6;
-          const s = (p.wKin * Math.min(1, kl / 0.05)) / (kn * kl);
+          const s = (p.wKin * Math.min(1, kl / (0.05 * p.unit))) / (kn * kl);
           ax += kx * s;
           ay += ky * s;
           az += kz * s;
@@ -1360,6 +1382,7 @@ export class Society {
       }
     }
     const kinPeace = this.ablate.kin ? 1 : p.kinPeace;
+    const fear = p.fear * this.temper[i];
     let totalHost = 0;
     let nTouched = 0;
     const c = cellOf[i];
@@ -1391,7 +1414,7 @@ export class Society {
               this.rootCost[r] = Infinity;
               this.touched[nTouched++] = r;
             }
-            const w = (tribe[j] === tribe[i] ? kinPeace : 1) * p.fear;
+            const w = (tribe[j] === tribe[i] ? kinPeace : 1) * fear;
             this.rootMass[r] += mass[j];
             this.rootHost[r] += w * mass[j];
             totalHost += w * mass[j];
@@ -1700,12 +1723,14 @@ export class Society {
       energy[i] -= e;
       energy[j] = e;
       this.tribe[j] = this.tribe[i];
+      this.temper[j] = p.fearDrift > 0 ? this.temper[i] * Math.exp(p.fearDrift * this.rng.normal()) : this.temper[i];
       this.origin[j] = 2;
       this.age[j] = 0;
       this.root[j] = j;
       this.subMass[j] = this.mass[j];
       this.queueChoice(j);
       this.stats.births++;
+      if (this.onBirth) this.onBirth(i, j);
     }
   }
 
@@ -1910,6 +1935,13 @@ export class Society {
     let spread = 0;
     for (const k of members) spread += Math.hypot(this.pos[3 * k] - cx, this.pos[3 * k + 1] - cy, this.pos[3 * k + 2] - cz);
     return spread / n / this.senseAtPoint(cx, cy, cz);
+  }
+
+  /** What the organisms alive now fear, on average. */
+  meanFear(): number {
+    let sum = 0;
+    for (let i = 0; i < this.M; i++) if (this.alive[i]) sum += this.temper[i];
+    return this.count ? (this.p.fear * sum) / this.count : NaN;
   }
 
   /** Succession tests in progress, with how far each realm has regrouped so far. */

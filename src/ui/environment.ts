@@ -1,13 +1,13 @@
 // The Environment panel: sliders for the society's main rules. Society code reads its parameters
 // every tick, so a slider changes the running world at once. The values also become the overrides
 // for the next restart or new world, and go into the page link as ?p= so Share passes them on.
-// The food map, the water and the food capacity are different: a world reads them once, when it is
-// built, so they set the next world and the panel says a restart is needed. The climate follows
-// them, because its cycle starts with the world.
+// The world's size, the food map, the water and the food capacity are different: a world reads them
+// once, when it is built, so they set the next world and the panel says a restart is needed. The
+// climate follows them, because its cycle starts with the world.
 
 import { TICKS_PER_YEAR, type App } from '../app.ts';
 import { CLEAR, CLEAREST, DEFAULT_SOCIETY, FOOD_MAPS, HALF_POOR, HALF_RICH, MURKY, WATER_MAPS, type FoodMap, type WaterMap } from '../sim/society.ts';
-import { CLIMATE_PERIODS, CLIMATE_PRESETS, FOOD_PRESETS, WATER_PRESETS, type Overrides } from '../sim/world.ts';
+import { CLIMATE_PERIODS, CLIMATE_PRESETS, FOOD_PRESETS, WATER_PRESETS, WORLD_SIZES, type Overrides } from '../sim/world.ts';
 import { encodeOverrides, isEmpty, writeQuery } from './query.ts';
 
 interface Knob {
@@ -32,6 +32,21 @@ const times = (v: number) => `${+v.toFixed(2)}×`;
 const SPOTS = [[7, 7], [17, 5], [27, 8], [8, 16], [18, 17], [27, 16]];
 const spots = (r: (x: number) => number, o: (x: number) => number) => SPOTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r(x)}" opacity="${o(x)}" />`).join('');
 const grid = Array.from({ length: 40 }, (_, k) => `<circle cx="${3 + (k % 8) * 4}" cy="${3 + Math.floor(k / 8) * 4}" r="0.9" opacity="0.6" />`).join('');
+
+/** Each size as a tank that grows around organisms that stay the same size. */
+const room = (side: number, n: number) => {
+  const x = 17 - side / 2;
+  const y = 11 - side / 2;
+  const per = Math.ceil(Math.sqrt(n));
+  const gap = side / (per + 1);
+  const dots = Array.from({ length: n }, (_, k) => `<circle cx="${(x + gap * (1 + (k % per))).toFixed(1)}" cy="${(y + gap * (1 + Math.floor(k / per))).toFixed(1)}" r="1.1" opacity="0.75" />`).join('');
+  return `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="2" style="fill:none;stroke:var(--ink);stroke-opacity:0.45" />${dots}`;
+};
+const SIZE: Record<string, { label: string; hint: string; glyph: string }> = {
+  1: { label: 'Usual', hint: 'The usual room, with 400 to 500 organisms in a typical world. This is the world the paper measured.', glyph: room(8, 1) },
+  2: { label: 'Double', hint: 'Twice the room for organisms of the same size. A typical world holds about 900 of them in 20 groups of 15 or more.', glyph: room(12, 4) },
+  4: { label: 'Four times', hint: 'Four times the room. A typical world holds about 2,200 organisms in 46 groups of 15 or more, and its largest group is about 1.5 times the usual. At 8× a slower computer may not keep up.', glyph: room(18, 9) },
+};
 
 const FOOD: Record<FoodMap, { label: string; hint: string; glyph: string }> = {
   zones: { label: 'Six zones', hint: 'A wide fertile zone where each of the six lineages began. This is the world the paper measured.', glyph: spots(() => 5.5, () => 0.4) },
@@ -83,6 +98,7 @@ const CAPACITY: Knob = {
 
 const KNOBS: Knob[] = [
   { key: 'fear', label: 'Fear', hint: 'Weight each organism gives to unallied mass nearby when it chooses whom to follow. At 0 no leader is worth its tax, and nothing forms.', min: 0, max: 2, step: 0.05, show: plain },
+  { key: 'fearDrift', label: 'Inherited fear', hint: 'How much the fear of an offspring typically differs from its parent\'s. At 0 it is the same. Above 0 fear evolves. At 15% it faded in all 80 test worlds, and the groups went with it.', note: 'applies to newborns', min: 0, max: 0.3, step: 0.01, show: percent },
   { key: 'regrow', label: 'Food regrowth', hint: 'How fast eaten food grows back.', min: 0.003, max: 0.04, step: 0.0005, show: percent },
   { key: 'fightChance', label: 'Fight chance', hint: 'How likely two touching rivals are to fight. Hungry ones fight more, kin less.', min: 0, max: 0.15, step: 0.005, show: percent },
   { key: 'tribute', label: 'Tax', hint: 'Share of income each follower passes up to its leader.', min: 0, max: 0.9, step: 0.01, show: percent },
@@ -129,6 +145,9 @@ export class Environment {
   private resetBtn = $<HTMLButtonElement>('env-reset');
   private rows: Row[] = [];
   private restartBtn = $<HTMLButtonElement>('env-restart');
+  private sizeRadios: HTMLInputElement[] = [];
+  private sizeHint = $<HTMLParagraphElement>('size-hint');
+  private sizeWhen = $<HTMLSpanElement>('size-when');
   private mapRadios: HTMLInputElement[] = [];
   private mapHint = $<HTMLParagraphElement>('food-hint');
   private mapWhen = $<HTMLSpanElement>('food-when');
@@ -211,7 +230,7 @@ export class Environment {
     return row;
   }
 
-  /** The food map picker, the water picker, the capacity dial and the climate. All set the next world. */
+  /** The size, food map and water pickers, the capacity dial and the climate. All set the next world. */
   private buildFood(): void {
     const picker = <K extends string>(host: string, name: string, keys: readonly K[], info: Record<K, { label: string; hint: string; glyph: string }>, pick: (key: K) => void) =>
       keys.map((key) => {
@@ -233,6 +252,7 @@ export class Environment {
     // full, and the two multiply.
     const paired = (map: FoodMap, water: WaterMap) =>
       +((FOOD_PRESETS.find((f) => f.map === map)?.capacity ?? 1) * (WATER_PRESETS.find((f) => f.map === water)?.capacity ?? 1)).toFixed(4);
+    this.sizeRadios = picker('size-maps', 'world-size', WORLD_SIZES.map(String), SIZE, (size) => this.remember({ ...this.nextFood(), size: Number(size) }));
     this.mapRadios = picker('food-maps', 'food-map', FOOD_MAPS, FOOD, (map) => this.remember({ ...this.nextFood(), map, capacity: paired(map, this.nextFood().water) }));
     this.waterRadios = picker('water-maps', 'water-map', WATER_MAPS, WATER, (water) => this.remember({ ...this.nextFood(), water, capacity: paired(this.nextFood().map, water) }));
     this.capacity = this.addKnob($<HTMLDivElement>('food-knob'), CAPACITY, this.nextFood().capacity, (v) => this.remember({ ...this.nextFood(), capacity: v }));
@@ -256,15 +276,17 @@ export class Environment {
     });
   }
 
-  /** The food, water and climate settings the next world will be built with. */
-  private nextFood(): { map: FoodMap; water: WaterMap; capacity: number; swing: number; period: number } {
+  /** The size, food, water and climate settings the next world will be built with. */
+  private nextFood(): { size: number; map: FoodMap; water: WaterMap; capacity: number; swing: number; period: number } {
     const s = this.app.params.society;
-    return { map: s.foodMap, water: s.waterMap, capacity: s.foodCapacity, swing: s.climateSwing, period: s.climatePeriod };
+    return { size: this.app.params.size, map: s.foodMap, water: s.waterMap, capacity: s.foodCapacity, swing: s.climateSwing, period: s.climatePeriod };
   }
 
   private paintFood(): void {
     const next = this.nextFood();
     const running = this.app.world.params.society;
+    for (const r of this.sizeRadios) r.checked = near(Number(r.value), next.size);
+    this.sizeHint.textContent = SIZE[next.size]?.hint ?? `${+next.size.toFixed(1)} times the usual room.`;
     for (const r of this.mapRadios) r.checked = r.value === next.map;
     for (const r of this.waterRadios) r.checked = r.value === next.water;
     this.mapHint.textContent = FOOD[next.map].hint;
@@ -276,15 +298,16 @@ export class Environment {
     for (const r of this.periodRadios) r.checked = Number(r.value) === next.period;
     this.periodRow.hidden = !(next.swing > 0);
     this.climateHint.textContent = climateHint(next.swing, next.period);
+    const size = !near(next.size, this.app.world.params.size);
     const food = next.map !== running.foodMap || !near(next.capacity, running.foodCapacity);
     const water = next.water !== running.waterMap;
     // With the cycle off in both worlds, a different cycle length changes nothing.
     const climate = !near(next.swing, running.climateSwing) || (next.swing > 0 && next.period !== running.climatePeriod);
-    for (const [el, waiting] of [[this.mapWhen, food], [this.waterWhen, water], [this.climateWhen, climate]] as [HTMLElement, boolean][]) {
+    for (const [el, waiting] of [[this.sizeWhen, size], [this.mapWhen, food], [this.waterWhen, water], [this.climateWhen, climate]] as [HTMLElement, boolean][]) {
       el.textContent = waiting ? 'restart to apply' : 'applies on restart';
       el.classList.toggle('due', waiting);
     }
-    this.restartBtn.classList.toggle('due', food || water || climate);
+    this.restartBtn.classList.toggle('due', size || food || water || climate);
   }
 
   open(): void {
@@ -342,7 +365,7 @@ export class Environment {
 
   private foodIsDefault(): boolean {
     const next = this.nextFood();
-    return next.map === DEFAULT_SOCIETY.foodMap && next.water === DEFAULT_SOCIETY.waterMap && near(next.capacity, DEFAULT_SOCIETY.foodCapacity) && !(next.swing > 0);
+    return near(next.size, 1) && next.map === DEFAULT_SOCIETY.foodMap && next.water === DEFAULT_SOCIETY.waterMap && near(next.capacity, DEFAULT_SOCIETY.foodCapacity) && !(next.swing > 0);
   }
 
   private paint(row: Row, v: number): void {
@@ -356,12 +379,12 @@ export class Environment {
   private reset(): void {
     const live = this.live();
     for (const row of this.rows) live[row.knob.key] = DEFAULTS[row.knob.key];
-    this.remember({ map: DEFAULT_SOCIETY.foodMap, water: DEFAULT_SOCIETY.waterMap, capacity: DEFAULT_SOCIETY.foodCapacity, swing: DEFAULT_SOCIETY.climateSwing, period: DEFAULT_SOCIETY.climatePeriod });
+    this.remember({ size: 1, map: DEFAULT_SOCIETY.foodMap, water: DEFAULT_SOCIETY.waterMap, capacity: DEFAULT_SOCIETY.foodCapacity, swing: DEFAULT_SOCIETY.climateSwing, period: DEFAULT_SOCIETY.climatePeriod });
     this.sync();
   }
 
   /**
-   * Fold the sliders and the food, water and climate settings into the app's overrides and the page
+   * Fold the sliders and the size, food, water and climate settings into the app's overrides and the page
    * link. Other overrides are kept. `food` replaces those settings; without it they stay as they are.
    */
   private remember(food = this.nextFood()): void {
@@ -392,6 +415,10 @@ export class Environment {
     const next: Overrides = { ...current };
     if (Object.keys(society).length) next.society = society as Overrides['society'];
     else delete next.society;
+    if (food.size > 1) {
+      next.size = food.size;
+      changed++;
+    } else delete next.size;
     this.app.setOverrides(next);
     this.paintFood();
     this.resetBtn.disabled = changed === 0;

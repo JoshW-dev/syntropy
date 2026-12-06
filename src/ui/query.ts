@@ -35,7 +35,7 @@ export function encodeOverrides(o: Overrides): string {
 }
 
 export function isEmpty(o: Overrides): boolean {
-  return !Object.keys(o.society ?? {}).length && !Object.keys(o.cells ?? {}).length && o.ticksPerGen === undefined;
+  return !Object.keys(o.society ?? {}).length && !Object.keys(o.cells ?? {}).length && o.ticksPerGen === undefined && !(o.size && o.size > 1);
 }
 
 /** localStorage can be missing or throw (private windows, blocked storage); fall back to nothing. */

@@ -115,13 +115,19 @@
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
         </button>
       </div>
-      <p class="env-note">Sliders apply now. Food, water and climate apply on restart. Share links keep them all.</p>
+      <p class="env-note">Sliders apply now. World size, food, water and climate apply on restart. Share links keep them all.</p>
       <!-- The fingerprint: this world's society measured from outside. Nothing reads it back. -->
       <section class="fp" id="fp" aria-labelledby="fp-h">
         <p class="pop-h" id="fp-h" title="Measurements of the running world. No rule reads them.">This world, measured<span id="fp-when"></span></p>
         <dl class="fp-list" id="fp-list"></dl>
         <table class="fp-table" id="fp-table"></table>
         <p class="fp-cycle" id="fp-cycle" hidden></p>
+        <p class="fp-cycle" id="fp-fear" hidden></p>
+      </section>
+      <section class="food" aria-labelledby="size-h">
+        <p class="pop-h" id="size-h" title="More room for organisms of the same size. No rule reads the size of the room.">World size<span id="size-when">applies on restart</span></p>
+        <div class="food-maps climates" id="size-maps" role="radiogroup" aria-labelledby="size-h"></div>
+        <p class="food-hint" id="size-hint"></p>
       </section>
       <section class="food" aria-labelledby="food-h">
         <p class="pop-h" id="food-h">Food map<span id="food-when">applies on restart</span></p>

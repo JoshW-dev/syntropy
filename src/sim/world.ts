@@ -25,11 +25,21 @@ export interface WorldParams {
   founders: FounderMode;
   /** Fertile zones at the lineage homelands (true, the model) or at random places (a control). */
   homelands: boolean;
+  /** Room multiple (see scaleWorld). 1 is the model. */
+  size: number;
 }
 
-export const DEFAULT_WORLD: WorldParams = { cells: DEFAULT_CELLS, society: DEFAULT_SOCIETY, ticksPerGen: 15, founders: 'lattice', homelands: true };
+export const DEFAULT_WORLD: WorldParams = { cells: DEFAULT_CELLS, society: DEFAULT_SOCIETY, ticksPerGen: 15, founders: 'lattice', homelands: true, size: 1 };
 
-export type Overrides = { cells?: Partial<CellsParams>; society?: Partial<SocietyParams>; ticksPerGen?: number; founders?: FounderMode; homelands?: boolean };
+export type Overrides = {
+  cells?: Partial<CellsParams>;
+  society?: Partial<SocietyParams>;
+  ticksPerGen?: number;
+  founders?: FounderMode;
+  homelands?: boolean;
+  /** Room multiple (see scaleWorld). Absent or 1 is the world the paper measured. */
+  size?: number;
+};
 
 /**
  * The food maps a viewer can pick. Total food is a multiple of what the zones hold, and each map
@@ -82,13 +92,59 @@ export function withOverrides(o: Overrides = {}): WorldParams {
   if (!WATER_MAPS.includes(society.waterMap)) society.waterMap = DEFAULT_SOCIETY.waterMap;
   if (!(Number.isFinite(society.foodCapacity) && society.foodCapacity > 0)) society.foodCapacity = DEFAULT_SOCIETY.foodCapacity;
   society.climateSwing = Number.isFinite(society.climateSwing) && society.climateSwing > 0 ? Math.min(CLIMATE_MAX_SWING, society.climateSwing) : 0;
+  society.fearDrift = Number.isFinite(society.fearDrift) && society.fearDrift > 0 ? Math.min(1, society.fearDrift) : 0;
   if (!(Number.isFinite(society.climatePeriod) && society.climatePeriod >= 300)) society.climatePeriod = DEFAULT_SOCIETY.climatePeriod;
-  return {
+  const params: WorldParams = {
     cells: { ...DEFAULT_CELLS, ...(o.cells ?? {}) },
     society,
     ticksPerGen: o.ticksPerGen ?? DEFAULT_WORLD.ticksPerGen,
     founders: o.founders ?? DEFAULT_WORLD.founders,
     homelands: o.homelands ?? DEFAULT_WORLD.homelands,
+    size: DEFAULT_WORLD.size,
+  };
+  return Number.isFinite(o.size) ? scaleWorld(params, o.size!) : params;
+}
+
+/** The room multiples a viewer can pick, and the largest one a link can ask for. */
+export const WORLD_SIZES: readonly number[] = [1, 2, 4];
+export const MAX_SIZE = 16;
+
+/**
+ * The same world in a bigger room: `size` times the volume, with every organism-sized length shrunk
+ * by the cube root, so organisms see, move, touch and gather as before and the room holds about
+ * `size` times as many. Food cells shrink with the organisms, so each holds what it held, and the
+ * lattice gains cells and spores at the same scale. Food zones, water and the room's walls keep
+ * their places. At size 1 the params come back unchanged.
+ */
+export function scaleWorld(p: WorldParams, size: number): WorldParams {
+  if (!(size > 1)) return p;
+  const k = Math.min(MAX_SIZE, size);
+  const L = Math.cbrt(k);
+  const s = p.society;
+  const c = p.cells;
+  return {
+    ...p,
+    size: k,
+    cells: {
+      ...c,
+      size: Math.round(c.size * L),
+      sporeRadius: c.sporeRadius / L,
+      sporesPerLineage: Math.round(c.sporesPerLineage * k),
+      targetForms: Math.round(c.targetForms * k),
+    },
+    society: {
+      ...s,
+      maxN: Math.ceil(s.maxN * k),
+      foodRes: Math.round(s.foodRes * L),
+      unit: s.unit / L,
+      senseRadius: s.senseRadius / L,
+      sepRadius: s.sepRadius / L,
+      followDist: s.followDist / L,
+      sibSpread: s.sibSpread / L,
+      battleRadius: s.battleRadius / L,
+      maxSpeed: s.maxSpeed / L,
+      accel: s.accel / L,
+    },
   };
 }
 
